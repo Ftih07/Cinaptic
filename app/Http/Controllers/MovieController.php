@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Movie;
 use App\Models\Post;
 use App\Services\BookingPaymentService;
+use App\Services\PromoService;
 use App\Services\SeatService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,7 +34,7 @@ class MovieController extends Controller
     }
 
     // Halaman DETAIL FILM
-    public function show(Movie $movie, SeatService $seats, BookingPaymentService $bookingPayment): Response
+    public function show(Movie $movie, SeatService $seats, BookingPaymentService $bookingPayment, PromoService $promos): Response
     {
         // Kursi yang batas bayarnya sudah lewat dilepas dulu, supaya sisa kursinya sama dengan di denah
         $bookingPayment->expireStale();
@@ -44,21 +45,14 @@ class MovieController extends Controller
             // Ambil jadwal tayang kedepan, urutkan tanggal & jam mulai, sekalian studionya
             'showtimes' => function ($query) {
                 $query->with('studio')
-                    ->where(function ($q) {
-                        // Logika 1: Ambil yang tanggalnya besok-besok (aman)
-                        $q->where('show_date', '>', now()->toDateString())
-                            // Logika 2: Atau yang tanggalnya hari ini, tapi BELUM SELESAI
-                            ->orWhere(function ($q2) {
-                                $q2->where('show_date', now()->toDateString())
-                                    ->where('end_time', '>', now()->toTimeString());
-                            });
-                    })
+                    ->onSale()
                     ->orderBy('show_date')
                     ->orderBy('start_time');
             }
         ]);
 
         $seats->fillSeatsLeft($movie->showtimes);
+        $promos->fillPromos($movie->showtimes);
 
         // Cek apakah user login dan apakah film ini ada di list favoritnya
         $movie->is_favorited = auth()->check()

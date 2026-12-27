@@ -279,7 +279,7 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
             </section>
 
             {/* JADWAL TAYANG SECTION */}
-            <section className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
+            <section id="jadwal" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 lg:px-8">
                 <div className="mb-10 flex items-center gap-4">
                     <div className="h-8 w-1.5 rounded-full bg-red-600"></div>
                     <h2 className="text-2xl font-bold tracking-tight text-gray-900 md:text-3xl dark:text-white">Pilih Jadwal & Studio</h2>

@@ -10,7 +10,7 @@ class RevenueChart extends ChartWidget
 {
     // Hapus kata 'static', cukup 'protected ?string' saja
     protected ?string $heading = 'Tren Pendapatan';
-    protected static ?int $sort = 2; // Taruh di bawah Stats Overview
+    protected static ?int $sort = 3; // Taruh di bawah Stats Overview
 
     // --- Tambahan 1: Bikin Chart Jadi Full Width ---
     protected int | string | array $columnSpan = 'full';

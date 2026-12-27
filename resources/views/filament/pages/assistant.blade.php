@@ -11,6 +11,13 @@
         <form wire:submit="start">
             {{ $this->form }}
 
+            <div class="agen-contoh">
+                <span class="agen-redup">Contoh:</span>
+                @foreach ($this->examples() as $index => $example)
+                    <x-filament::button color="gray" size="xs" outlined wire:click="useExample({{ $index }})">{{ $example['instruction'] }}</x-filament::button>
+                @endforeach
+            </div>
+
             <div class="agen-tombol">
                 <x-filament::button type="submit" icon="heroicon-o-sparkles" wire:target="start" :disabled="! config('agent.enabled') || $run?->isActive()">
                     {{ $run?->isActive() ? 'Asisten sedang bekerja' : 'Jalankan asisten' }}
@@ -142,7 +149,7 @@
                                         </tbody>
                                     </table>
                                     @if ($proposal->status === \App\Models\AgentProposal::EXECUTED)
-                                        <p class="agen-redup">Buka jadwalnya untuk melihat halaman pilih kursi. Diskonnya tampil di langkah berikutnya, setelah masuk.</p>
+                                        <p class="agen-redup">Harga promonya tampil di beranda, di halaman filmnya, dan saat penonton memilih kursi.</p>
                                     @endif
                                 </div>
                             </details>

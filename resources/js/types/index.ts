@@ -61,6 +61,14 @@ export interface Studio {
     capacity: number;
 }
 
+/** Potongan otomatis untuk satu tiket, dihitung server. */
+export interface ShowtimePromo {
+    name: string;
+    price: number;
+    percent: number;
+    max_discount: number | null; // Per transaksi
+}
+
 export interface Showtime {
     id: number;
     movie_id: number;
@@ -70,6 +78,7 @@ export interface Showtime {
     end_time: string; // HH:mm:ss
     price: number;
     seats_left: number; // Dihitung di MovieController
+    promo?: ShowtimePromo | null;
     studio?: Studio; // Relasi
 }
 
@@ -120,7 +129,7 @@ export interface Promo {
     description: string;
     discount_type: string;
     discount_value: number;
-    max_discount: number | null; 
+    max_discount: number | null;
     start_date: string | null;
     end_date: string | null;
     quota: number | null;

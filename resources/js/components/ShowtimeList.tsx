@@ -52,6 +52,7 @@ function ShowtimeCard({ showtime }: { showtime: Showtime }) {
     const capacity = showtime.studio?.capacity ?? 0;
     const soldOut = showtime.seats_left === 0;
     const almostFull = showtime.seats_left <= capacity * 0.2;
+    const promo = soldOut ? null : showtime.promo;
 
     return (
         <div className="group flex flex-col justify-between rounded-xl border border-gray-200 bg-gray-50 p-5 transition-all hover:border-red-500 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-red-500">
@@ -61,7 +62,15 @@ function ShowtimeCard({ showtime }: { showtime: Showtime }) {
                         <p className="font-bold text-gray-900 dark:text-white">{showtime.studio?.name}</p>
                         <p className="text-xs text-gray-500 dark:text-zinc-400">{showtime.studio?.type}</p>
                     </div>
-                    <p className="text-sm font-bold whitespace-nowrap text-red-600 dark:text-red-500">{formatRupiah(showtime.price)}</p>
+                    <div className="text-right whitespace-nowrap">
+                        <p className="text-sm font-bold text-red-600 dark:text-red-500">{formatRupiah(promo?.price ?? showtime.price)}</p>
+                        {promo && (
+                            <p className="text-xs text-gray-500 dark:text-zinc-400">
+                                <span className="sr-only">Harga normal </span>
+                                <s>{formatRupiah(showtime.price)}</s>
+                            </p>
+                        )}
+                    </div>
                 </div>
                 <div className="mb-3 flex items-end justify-between">
                     <p className="text-3xl font-black tracking-tighter text-gray-900 dark:text-white">{showtime.start_time?.substring(0, 5)}</p>
@@ -70,6 +79,19 @@ function ShowtimeCard({ showtime }: { showtime: Showtime }) {
                 <p className={`mb-5 text-xs font-medium ${almostFull ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-zinc-400'}`}>
                     {soldOut ? 'Semua kursi sudah dipesan' : `Sisa ${showtime.seats_left} dari ${capacity} kursi`}
                 </p>
+                {promo && (
+                    <div className="mb-5 rounded-lg bg-red-50 p-3 text-xs dark:bg-red-950/40">
+                        <p className="font-bold text-red-700 dark:text-red-300">
+                            {promo.percent > 0 && `Diskon ${promo.percent}%: `}
+                            {promo.name}
+                        </p>
+                        {promo.max_discount && (
+                            <p className="mt-1 text-gray-600 dark:text-zinc-400">
+                                Potongan maksimal {formatRupiah(promo.max_discount)} per transaksi.
+                            </p>
+                        )}
+                    </div>
+                )}
             </div>
             {soldOut ? (
                 <span className="block w-full rounded-lg bg-gray-200 py-2.5 text-center text-sm font-bold text-gray-500 dark:bg-zinc-800 dark:text-zinc-400">

@@ -7,6 +7,7 @@ use App\Filament\Resources\AgentRuns\AgentRunResource;
 use App\Models\AgentProposal;
 use App\Models\AgentRun;
 use App\Models\Product;
+use App\Models\Studio;
 use App\Models\User;
 use App\Rules\NoContactDetails;
 use App\Services\Agent\DiscountTiers;
@@ -72,6 +73,27 @@ class Assistant extends Page
     public function mount(): void
     {
         $this->form->fill();
+        // Dari tombol "Minta Asisten" di dasbor; instruksinya tetap harus dikirim sendiri oleh admin
+        $this->useExample(request()->integer('contoh') - 1);
+    }
+
+    /** @return array<int, array{instruction: string, period: string, max_discount_percent: int}> Contoh yang bisa diklik; yang pertama dipakai dasbor */
+    public function examples(): array
+    {
+        $type = Studio::where('type', '!=', 'Reguler')->orderBy('id')->value('type');
+
+        return array_values(array_filter([
+            ['instruction' => 'Isi jadwal sepi 7 hari ke depan.', 'period' => PeriodResolver::NEXT_7_DAYS, 'max_discount_percent' => self::discountLimit()],
+            ['instruction' => 'Isi jadwal sepi hari Senin sampai Kamis, diskon maksimal 20%.', 'period' => PeriodResolver::NEXT_WEEK, 'max_discount_percent' => min(20, self::discountLimit())],
+            $type === null ? null : ['instruction' => "Isi jadwal sepi di studio {$type} minggu depan.", 'period' => PeriodResolver::NEXT_WEEK, 'max_discount_percent' => self::discountLimit()],
+        ]));
+    }
+
+    public function useExample(int $index): void
+    {
+        if ($example = $this->examples()[$index] ?? null) {
+            $this->form->fill($example);
+        }
     }
 
     /** Panel hanya memeriksa akses saat halaman dibuka; ini berlaku untuk setiap permintaan sesudahnya. */

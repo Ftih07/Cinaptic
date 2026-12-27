@@ -34,6 +34,16 @@ class Showtime extends Model
         $query->whereNull('canceled_at');
     }
 
+    /** Masih bisa dibeli, tanpa memeriksa sisa kursinya. */
+    public function scopeOnSale(Builder $query): void
+    {
+        $query->active()->where(fn (Builder $query) => $query
+            ->where('show_date', '>', now()->toDateString())
+            ->orWhere(fn (Builder $query) => $query
+                ->where('show_date', now()->toDateString())
+                ->where('end_time', '>', now()->toTimeString())));
+    }
+
     /** Jadwal lain di studio dan hari yang sama yang jamnya bertabrakan. Mulai tepat saat yang lain selesai tidak dihitung. */
     public function scopeOverlapping(Builder $query, int $studioId, string $date, string $start, string $end): void
     {

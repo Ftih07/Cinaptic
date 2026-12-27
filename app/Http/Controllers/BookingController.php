@@ -21,7 +21,7 @@ use App\Services\SnackOrderService;
 class BookingController extends Controller
 {
     // 1. Nampilin UI Milih Kursi
-    public function show(Showtime $showtime, SeatService $seatService, BookingPaymentService $bookingPayment)
+    public function show(Showtime $showtime, SeatService $seatService, BookingPaymentService $bookingPayment, PromoService $promoService)
     {
         // --- VALIDASI WAKTU TAYANG ---
         $endTime = Carbon::parse($showtime->show_date . ' ' . $showtime->end_time);
@@ -37,6 +37,7 @@ class BookingController extends Controller
 
         $bookingPayment->expireStale();
         $showtime->load(['movie', 'studio']);
+        $promoService->fillPromos(collect([$showtime]));
 
         return Inertia::render('Booking/SeatSelection', [
             'showtime' => $showtime,

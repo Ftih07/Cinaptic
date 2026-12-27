@@ -67,8 +67,13 @@ class Promo extends Model
     /** Tanpa jadwal, promo bertarget dianggap tidak berlaku. */
     public function appliesToShowtime(?Showtime $showtime): bool
     {
-        return ! $this->targets_showtimes
-            || ($showtime !== null && $this->showtimes()->whereKey($showtime->id)->exists());
+        if (! $this->targets_showtimes || $showtime === null) {
+            return ! $this->targets_showtimes;
+        }
+
+        return $this->relationLoaded('showtimes')
+            ? $this->showtimes->contains($showtime->id)
+            : $this->showtimes()->whereKey($showtime->id)->exists();
     }
 
     /**

@@ -16,7 +16,18 @@ export interface Post {
     published_at: string;
 }
 
+interface PromoMovie {
+    title: string;
+    slug: string;
+    poster: string | null;
+    percent: number;
+    price: number;
+    showtimes: number;
+    next: string;
+}
+
 interface Props {
+    promoMovies: PromoMovie[];
     nowShowing: Movie[];
     comingSoon: Movie[];
     allGenres: { id: number; name: string }[];
@@ -34,7 +45,7 @@ interface SharedProps extends PageProps {
     appUrl: string;
 }
 
-export default function Home({ nowShowing, comingSoon, allGenres, latestPosts, filters: initialFilters }: Props) {
+export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, latestPosts, filters: initialFilters }: Props) {
     const [filters, setFilters] = useState({
         search: initialFilters?.search || '',
         genre: initialFilters?.genre || '',
@@ -66,7 +77,7 @@ export default function Home({ nowShowing, comingSoon, allGenres, latestPosts, f
 
     // Ambil 'url' dan 'props' global dari Inertia
     const { url, props } = usePage<SharedProps>();
-    
+
     // Gabungkan APP_URL dari Laravel dengan path saat ini
     // Hasilnya: "https://cinaptic.com/movies/spiderman"
     const currentFullUrl = `${props.appUrl}${url}`;
@@ -193,6 +204,7 @@ export default function Home({ nowShowing, comingSoon, allGenres, latestPosts, f
                 {/* 🎬 MOVIE CAROUSEL ATAU EMPTY STATE */}
                 {!isDataEmpty ? (
                     <>
+                        {promoMovies.length > 0 && <PromoMovies movies={promoMovies} />}
                         {nowShowing.length > 0 && <MovieCarousel title="Now Showing" movies={nowShowing} />}
                         {comingSoon.length > 0 && <MovieCarousel title="Coming Soon" movies={comingSoon} />}
                     </>
@@ -308,6 +320,39 @@ export default function Home({ nowShowing, comingSoon, allGenres, latestPosts, f
                 </div>
             )}
         </MainLayout>
+    );
+}
+
+/** Film dengan jadwal yang sedang didiskon otomatis, termasuk promo dari Asisten yang sudah disetujui admin. */
+function PromoMovies({ movies }: { movies: PromoMovie[] }) {
+    return (
+        <section className="mb-14">
+            <div className="mb-6 flex items-center gap-3">
+                <div className="h-6 w-1.5 rounded-full bg-red-600"></div>
+                <h2 className="text-xl font-bold tracking-tight text-gray-900 md:text-2xl dark:text-white">Sedang Promo</h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {movies.map((movie) => (
+                    <Link
+                        key={movie.slug}
+                        href={`${route('movies.show', movie.slug)}#jadwal`}
+                        className="flex gap-4 rounded-xl border border-gray-200 bg-white p-3 transition-colors hover:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-red-500"
+                    >
+                        <img src={`/storage/${movie.poster}`} alt="" className="aspect-[2/3] w-20 shrink-0 rounded-md object-cover" />
+                        <div className="flex min-w-0 flex-col justify-center gap-1">
+                            <h3 className="line-clamp-2 font-bold text-gray-900 dark:text-white">{movie.title}</h3>
+                            <p className="text-sm font-semibold text-red-600 dark:text-red-400">
+                                {movie.percent > 0 && `Diskon sampai ${movie.percent}%, `}mulai Rp{movie.price.toLocaleString('id-ID')}
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-zinc-400">
+                                {movie.showtimes} jadwal promo, terdekat {movie.next} WIB
+                            </p>
+                        </div>
+                    </Link>
+                ))}
+            </div>
+        </section>
     );
 }
 

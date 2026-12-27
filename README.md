@@ -34,6 +34,7 @@ Proyek ini dikembangkan untuk **GDGoC IPB Tech League 2026, cabang Software Deve
 - Usulan bisa dikurangi dulu lewat **Ubah**: diskon, kuota, atau jadwalnya. Usulan asli dari AI tetap tersimpan
 - Jadwal sepi, besar diskon, dan kuota dihitung server, bukan AI
 - Menampilkan setiap langkah, jadwal sepi yang belum diusulkan, dan laporan tanpa AI bila AI-nya gagal
+- Menampilkan promo yang disetujui sebagai harga coret di jadwal filmnya dan di beranda
 - Menampilkan penjualan jadwal promo dibanding rata-rata 28 harinya setelah filmnya tayang. Di data demo, angkanya ditandai simulasi
 - Menyimpan setiap instruksi, langkah, usulan, dan keputusan di **Riwayat Asisten**, yang hanya bisa dibaca
 

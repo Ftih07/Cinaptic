@@ -40,6 +40,7 @@ interface SharedProps extends PageProps {
 interface CalculationResponse {
     subtotal: number;
     discount_amount: number;
+    promo_name?: string | null;
     points_discount: number;
     points_held?: number;
     total_amount: number;
@@ -433,9 +434,9 @@ export default function SnackSelection({
                             </div>
 
                             {calculation.discount_amount > 0 && (
-                                <div className="flex justify-between text-sm font-semibold text-green-600 dark:text-green-500">
-                                    <span>Diskon Promo</span>
-                                    <span>-{formatRupiah(calculation.discount_amount)}</span>
+                                <div className="flex justify-between gap-3 text-sm font-semibold text-green-600 dark:text-green-500">
+                                    <span>Diskon {calculation.promo_name ?? 'Promo'}</span>
+                                    <span className="whitespace-nowrap">-{formatRupiah(calculation.discount_amount)}</span>
                                 </div>
                             )}
 

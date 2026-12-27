@@ -28,7 +28,7 @@ Versi dari berkas lock:
 | `routes/web.php`, `auth.php`, `settings.php` | Semua rute; tidak ada `api.php` |
 | `app/Http/Controllers/BookingController.php` | Kursi, makanan, harga, checkout, Midtrans, snack menyusul |
 | `app/Http/Controllers/WebhookController.php` | Notifikasi Midtrans; awalan `SNCK-` berarti snack menyusul (`snack_orders`) |
-| `app/Services/PromoService.php` | Hitung promo dan poin, termasuk yang ditahan pesanan belum dibayar; mutasi poin |
+| `app/Services/PromoService.php` | Hitung promo dan poin, termasuk yang ditahan pesanan belum dibayar; mutasi poin. `fillPromos()` mengisi harga promo untuk satu tiket di setiap jadwal, dipakai beranda, halaman film, dan halaman kursi |
 | `app/Services/MidtransConfig.php` | Kunci dan mode Midtrans untuk server, serta kunci klien dan URL Snap untuk browser |
 | `app/Services/SeatService.php` | Denah kursi, kursi terisi, sisa kursi per jadwal, dan `reserve()` untuk menyimpan booking beserta tiketnya |
 | `app/Services/DemoSales.php` | Pola jadwal dan penjualan fiktif, dipakai `DemoSeeder` dan `cinaptic:demo-daily` |
@@ -45,8 +45,9 @@ Versi dari berkas lock:
 | `app/Filament/Resources/<Nama>/` | 15 resource: `Schemas/`, `Tables/`, `Pages/`. `AgentRuns` (Riwayat Asisten) hanya bisa dibaca |
 | `app/Filament/Resources/SeatLayouts/` | Template Denah: editor kursi dan lorong yang bisa dipakai beberapa studio |
 | `app/Filament/Pages/ScanTicket.php` | Halaman pindai: menerima tiket lunas hanya pada hari tayangnya, lalu menyerahkan snack; tiket yang sudah terpakai tetap menampilkan snacknya |
+| `app/Filament/Widgets/QuietShowtimes.php` | Kartu jadwal sepi di dasbor, dihitung `OccupancyService` tanpa AI. Tombolnya membuka Asisten dengan contoh instruksi pertama (`?contoh=1`) |
 | `app/Filament/Concerns/DescribesAgentRuns.php` | Kalimat status run, langkah, dan usulan; dipakai halaman Asisten dan Riwayat Asisten. Tampilan bersamanya di `resources/views/filament/assistant/` |
-| `app/Filament/Pages/Assistant.php` | Halaman Asisten: formulir instruksi, rencana, langkah, dan ringkasan run terakhir milik admin itu, daftar jadwal yang dilewatkan AI atau laporan cadangan tanpa AI bila run gagal, kartu semua usulan yang menunggu dengan tombol Setujui, Ubah, dan Tolak, serta hasil lima promo terakhir dari agen (ditandai "Simulasi" di basis data demo) |
+| `app/Filament/Pages/Assistant.php` | Halaman Asisten: formulir instruksi dengan contoh yang bisa diklik, rencana, langkah, dan ringkasan run terakhir milik admin itu, daftar jadwal yang dilewatkan AI atau laporan cadangan tanpa AI bila run gagal, kartu semua usulan yang menunggu dengan tombol Setujui, Ubah, dan Tolak, serta hasil lima promo terakhir dari agen (ditandai "Simulasi" di basis data demo) |
 | `deploy.sh` | Memperbarui situs di server dari branch `deploy`, yang dirakit job `deploy` di `.github/workflows/tests.yml` setelah test di `main` lulus. Jangan mengubah branch itu langsung |
 | `app/Console/Commands/` | `cinaptic:demo-accounts`, `cinaptic:reset-demo`, dan `cinaptic:demo-daily` yang menambah jadwal dan penjualan demo tanpa menghapus |
 | `database/seeders/DemoSeeder.php` | Data fiktif; pakai ini untuk demo |
@@ -63,7 +64,7 @@ Situs penonton memakai React dan Inertia. Panel `/admin` memakai Filament; janga
 ```bash
 composer dev                  # server, antrean, dan Vite
 php artisan config:clear      # WAJIB sebelum test, lihat Jebakan
-php artisan test              # 1183 test, sekitar 1,5 menit
+php artisan test              # 1216 test, sekitar 1,5 menit
 php artisan test --filter=NamaTest
 npm run build
 vendor/bin/pint --test        # cek gaya PHP
@@ -74,7 +75,7 @@ npx tsc --noEmit
 
 - `npm run lint` dan `npm run format` **mengubah** berkas.
 - `DemoSeederTest` dan `DemoDailyTest` menjalankan seeder sekali per proses lalu memakai barisnya bersama (`seedDemo()` di `tests/Pest.php`), jadi waktunya harus sama: 25 Des 2026 pukul 12.00. Di image Sail, `XDEBUG_MODE=off` mempercepat semua test.
-- Keadaan awal 25 Des 2026: test, build, dan eslint lulus. Pint gagal, Prettier menemukan 12 berkas, dan `tsc` memberi 11 error. Jangan menambah pelanggaran baru.
+- Keadaan awal 25 Des 2026: test, build, dan eslint lulus. Pint gagal, Prettier menemukan 12 berkas (9 sejak 27 Desember), dan `tsc` memberi 11 error. Jangan menambah pelanggaran baru.
 
 ## Konvensi
 

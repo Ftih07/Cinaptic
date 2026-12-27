@@ -7,6 +7,7 @@ use App\Models\PointTransaction;
 use App\Models\Promo;
 use App\Models\Showtime;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -28,6 +29,7 @@ class PromoService
         $promoId = null;
 
         $bestPromoId = null;
+        $bestPromoName = null;
         $maxDiscountAmount = 0;
 
         // --- 1. CEK PROMO MANUAL (YANG DI-INPUT USER) ---
@@ -40,6 +42,7 @@ class PromoService
                 if ($check['isValid']) {
                     $maxDiscountAmount = $check['discountAmount'];
                     $bestPromoId = $manualPromo->id;
+                    $bestPromoName = $manualPromo->name;
                 } else {
                     return ['error' => 'Syarat promo ' . $promoCode . ' tidak terpenuhi.'];
                 }
@@ -61,6 +64,7 @@ class PromoService
             if ($check['isValid'] && $check['discountAmount'] > $maxDiscountAmount) {
                 $maxDiscountAmount = $check['discountAmount'];
                 $bestPromoId = $autoPromo->id;
+                $bestPromoName = $autoPromo->name;
             }
         }
 
@@ -94,6 +98,7 @@ class PromoService
         return [
             'subtotal' => $subtotal,
             'promo_id' => $promoId,
+            'promo_name' => $bestPromoName,
             'discount_amount' => $discountAmount,
             'points_used' => $pointsUsed,
             'points_held' => $pointsHeld,
@@ -101,6 +106,36 @@ class PromoService
             'total_amount' => $totalAmount,
             'points_earned' => $pointsEarned
         ];
+    }
+
+    /**
+     * Isi "promo" di setiap jadwal: potongan otomatis yang didapat pembeli satu tiket, atau null.
+     * Promo yang butuh kode, beberapa tiket, atau belanja lebih besar tidak ikut, supaya harganya tidak menjanjikan lebih.
+     *
+     * @param  Collection<int, Showtime>  $showtimes
+     */
+    public function fillPromos(Collection $showtimes): void
+    {
+        $promos = $showtimes->isEmpty() ? collect() : Promo::available()->whereNull('code')->with(['rules', 'showtimes:id'])->get();
+
+        foreach ($showtimes as $showtime) {
+            $best = null;
+
+            foreach ($promos as $promo) {
+                $check = $this->evaluatePromo($promo, $showtime->price, 1, $showtime);
+
+                if ($check['isValid'] && $check['discountAmount'] > ($best['discount'] ?? 0)) {
+                    $best = ['promo' => $promo, 'discount' => $check['discountAmount']];
+                }
+            }
+
+            $showtime->setAttribute('promo', $best === null ? null : [
+                'name' => $best['promo']->name,
+                'price' => $showtime->price - $best['discount'],
+                'percent' => intdiv($best['discount'] * 100, $showtime->price),
+                'max_discount' => $best['promo']->discount_type === 'percentage' ? $best['promo']->max_discount : null,
+            ]);
+        }
     }
 
     /**

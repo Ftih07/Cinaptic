@@ -3,6 +3,7 @@
     /* minmax(0, ...) supaya tabel yang lebar bergeser sendiri, bukan melebarkan halaman di ponsel */
     .agen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
     .agen-tombol { margin-top: 1rem; }
+    .agen-contoh { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
     .agen-blok + .agen-blok { margin-top: 1.5rem; }
     .agen-judul { font-size: .875rem; font-weight: 600; margin-bottom: .5rem; }
     .agen-redup { font-size: .875rem; opacity: .7; }

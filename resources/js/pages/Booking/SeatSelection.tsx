@@ -188,6 +188,11 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
                                 Rp {totalPrice.toLocaleString('id-ID')}
                             </p>
                         </div>
+                        {showtime.promo && (
+                            <p className="mb-6 rounded-lg bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                                <strong>{showtime.promo.name}</strong> berlaku di jadwal ini. Potongannya dihitung otomatis di langkah berikutnya.
+                            </p>
+                        )}
                         <button
                             onClick={handleContinue}
                             disabled={selectedSeats.length === 0}
