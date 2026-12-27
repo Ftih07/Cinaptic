@@ -20,7 +20,7 @@ class UsersTable
                     ->label('Avatar')
                     ->circular()
                     ->disk('public')
-                    ->defaultImageUrl(url('/images/default-avatar.png')),
+                    ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('name')
                     ->label('Nama')

@@ -2,6 +2,7 @@ import MainLayout from '@/layouts/MainLayout';
 import { Showtime } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 import { User } from '@/types';
 import { PageProps } from '@inertiajs/core';
@@ -54,7 +55,7 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
     const toggleSeat = (seat: string) => {
         if (bookedSeats.includes(seat)) return; // Kalau udah dibooking, abaikan
         if (!selectedSeats.includes(seat) && selectedSeats.length >= maxSeats) {
-            return alert(`Maksimal ${maxSeats} kursi dalam satu transaksi.`);
+            return toast.error(`Maksimal ${maxSeats} kursi dalam satu transaksi.`, { id: 'maksimal-kursi' });
         }
 
         setSelectedSeats((prev) => (prev.includes(seat) ? prev.filter((s) => s !== seat) : [...prev, seat]));
@@ -62,7 +63,7 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
 
     // LOGIKA CONTINUE (Ke Halaman F&B)
     const handleContinue = () => {
-        if (selectedSeats.length === 0) return alert('Pilih minimal 1 kursi bos!');
+        if (selectedSeats.length === 0) return toast.error('Pilih minimal 1 kursi.');
 
         // AUTH CHECK: Kalau belum login, simpan kursi sementara & lempar ke login
         if (!auth.user) {

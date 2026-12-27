@@ -120,6 +120,7 @@ Butir 1-31, 40, 41, dan 43, uji *hosting*, dan *deploy* pertama selesai pada 25 
 - [x] 55. (tambahan) Saring isi artikel saat ditampilkan, paksa cookie sesi lewat HTTPS di produksi, dan batasi izin GitHub Actions (Internal S-05, S-24, dan izin di S-22)
 - [x] 56. (tambahan) Tambah halaman Kebijakan Privasi di `/privacy`. Google baru membuka tombol *Publish app* bila tautannya diisi
 - [x] 57. (tambahan) Tampilkan promo otomatis, termasuk dari Asisten, di beranda, halaman film, dan halaman kursi; tambah kartu jadwal sepi di dasbor dan contoh instruksi yang bisa diklik di halaman Asisten
+- [x] 58. (tambahan) Tutup penjualan tiket 30 menit setelah film mulai, tampilkan pesan galat, perbaiki total Rp0, pratinjau tautan, dan judul tab, perbesar QR tiket, sediakan gambar pengganti sendiri, saring daftar jadwal di panel, tolak SVG, dan bereskan galat TypeScript (Internal B-06, B-14, sebagian B-16, B-17, dan S-20)
 
 ### Sabtu 2 Januari
 

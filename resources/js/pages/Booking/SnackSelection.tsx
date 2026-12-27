@@ -1,10 +1,12 @@
 import PromoModal from '@/components/PromoModal';
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Product, ProductCategory, Promo, Showtime } from '@/types';
 import { PageProps } from '@inertiajs/core';
 import { Head, router, usePage } from '@inertiajs/react';
 import axios, { AxiosError } from 'axios';
 import { useCallback, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 // 2. Perbaiki Props (hilangkan any pada movie, studio, dan activePromos)
 interface Props {
@@ -38,12 +40,12 @@ interface SharedProps extends PageProps {
 
 // 4. Interface untuk response kalkulasi (opsional tapi bagus buat typing)
 interface CalculationResponse {
-    subtotal: number;
+    subtotal: number | null; // null sebelum hitungan pertama dari server
     discount_amount: number;
     promo_name?: string | null;
     points_discount: number;
     points_held?: number;
-    total_amount: number;
+    total_amount: number | null;
     points_earned: number;
 }
 
@@ -73,10 +75,10 @@ export default function SnackSelection({
 
     // State untuk nyimpen hasil kalkulasi dari backend
     const [calculation, setCalculation] = useState<CalculationResponse>({
-        subtotal: 0,
+        subtotal: null,
         discount_amount: 0,
         points_discount: 0,
-        total_amount: 0,
+        total_amount: null,
         points_earned: 0,
     });
 
@@ -211,7 +213,7 @@ export default function SnackSelection({
             // 6. Hapus :any di sini
             console.error('Gagal checkout', error);
             const axiosError = error as AxiosError<ErrorResponse>;
-            alert(axiosError.response?.data?.message || 'Terjadi kesalahan saat memproses pesanan.');
+            toast.error(axiosError.response?.data?.message || 'Terjadi kesalahan saat memproses pesanan.');
 
             // Kursinya sudah dipesan: kembali ke denah terbaru
             if (axiosError.response?.status === 409) {
@@ -263,12 +265,10 @@ export default function SnackSelection({
                                                 >
                                                     <div className="aspect-square w-full overflow-hidden bg-white dark:bg-zinc-900">
                                                         <img
-                                                            src={`/storage/${product.image}`}
+                                                            src={storageUrl(product.image)}
                                                             alt={product.name}
                                                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                                            onError={(e) =>
-                                                                (e.currentTarget.src = 'https://via.placeholder.com/200x200?text=No+Image')
-                                                            }
+                                                            onError={showNoImage}
                                                         />
                                                     </div>
                                                     <div className="flex flex-1 flex-col justify-between p-4">
@@ -430,7 +430,7 @@ export default function SnackSelection({
                         <div className="mb-8 space-y-2">
                             <div className="flex justify-between text-sm text-gray-600 dark:text-zinc-400">
                                 <span>Subtotal</span>
-                                <span>{formatRupiah(calculation.subtotal || baseSubtotal)}</span>
+                                <span>{formatRupiah(calculation.subtotal ?? baseSubtotal)}</span>
                             </div>
 
                             {calculation.discount_amount > 0 && (
@@ -451,7 +451,7 @@ export default function SnackSelection({
                                 <p className="text-sm font-bold text-gray-900 dark:text-zinc-300">Total Bayar</p>
                                 <div className="text-right">
                                     <p className="text-2xl font-black tracking-tight text-red-600 dark:text-red-500">
-                                        {formatRupiah(calculation.total_amount || baseSubtotal)}
+                                        {formatRupiah(calculation.total_amount ?? baseSubtotal)}
                                     </p>
                                     {calculation.points_earned > 0 && (
                                         <p className="text-xs font-semibold text-yellow-500">✨ +{calculation.points_earned} Pts</p>

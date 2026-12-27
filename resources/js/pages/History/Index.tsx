@@ -1,7 +1,10 @@
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import MainLayout from '@/layouts/MainLayout';
+import { formatDate, showNoImage, storageUrl } from '@/lib/display';
 import { Head, Link, router } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import QRCode from 'react-qr-code';
 
 // 1. KUMPULAN INTERFACE UNTUK MENGGANTIKAN 'any'
@@ -104,7 +107,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
 
     const handleLanjutBayar = (booking: Booking) => {
         if (!booking.snap_token) {
-            alert('Token pembayaran tidak valid!');
+            toast.error('Token pembayaran tidak valid!');
             return;
         }
 
@@ -118,7 +121,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
             onSuccess: refresh,
             onPending: refresh,
             onError: function () {
-                alert('Pembayaran Gagal!');
+                toast.error('Pembayaran Gagal!');
                 refresh();
             },
             onClose: refresh,
@@ -189,7 +192,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
 
                 ctx.fillStyle = '#18181b';
                 ctx.font = 'bold 16px sans-serif';
-                ctx.fillText(booking.showtime.show_date, col1, startY + 20);
+                ctx.fillText(formatDate(booking.showtime.show_date, 'short'), col1, startY + 20);
                 ctx.fillText(booking.showtime.start_time.substring(0, 5) + ' WIB', col2, startY + 20);
 
                 startY += 60;
@@ -253,6 +256,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
     // State buat ngatur Modal Detail Tagihan
     const [selectedBookingForDetail, setSelectedBookingForDetail] = useState<Booking | null>(null); // <--- any diganti Booking | null
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [enlargedBooking, setEnlargedBooking] = useState<Booking | null>(null);
 
     const openDetailModal = (booking: Booking) => {
         // <--- any diganti Booking
@@ -267,7 +271,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
 
     return (
         <MainLayout>
-            <Head title="My Tickets | Cinaptic" />
+            <Head title="My Tickets" />
 
             <div className="mx-auto max-w-4xl px-4 py-8 lg:px-0">
                 <div className="mb-10">
@@ -285,11 +289,8 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                 {/* Kiri: Poster Film */}
                                 <div className="relative h-48 bg-gray-200 md:h-auto md:w-48 dark:bg-zinc-800">
                                     <img
-                                        src={
-                                            booking.showtime.movie.poster
-                                                ? `/storage/${booking.showtime.movie.poster}`
-                                                : 'https://placehold.co/400x600/1e293b/white?text=No+Poster'
-                                        }
+                                        src={storageUrl(booking.showtime.movie.poster)}
+                                        onError={showNoImage}
                                         alt={booking.showtime.movie.title}
                                         className="h-full w-full object-cover"
                                     />
@@ -325,7 +326,9 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                         <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
                                             <div>
                                                 <p className="text-xs font-medium text-gray-500 dark:text-zinc-400">Tanggal</p>
-                                                <p className="text-sm font-bold text-gray-900 dark:text-zinc-200">{booking.showtime.show_date}</p>
+                                                <p className="text-sm font-bold text-gray-900 dark:text-zinc-200">
+                                                    {formatDate(booking.showtime.show_date, 'short')}
+                                                </p>
                                             </div>
                                             <div>
                                                 <p className="text-xs font-medium text-gray-500 dark:text-zinc-400">Waktu</p>
@@ -440,10 +443,17 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                 {/* Kanan: TAMPILIN QR CODE DISINI KALAU LUNAS */}
                                 {booking.status === 'paid' && (
                                     <div className="flex flex-col items-center justify-center border-t border-dashed border-gray-200 bg-gray-50 p-6 md:w-48 md:border-t-0 md:border-l dark:border-zinc-800 dark:bg-zinc-950">
-                                        <div className="rounded-lg bg-white p-2 shadow-sm">
+                                        <button
+                                            type="button"
+                                            onClick={() => setEnlargedBooking(booking)}
+                                            aria-label={`Perbesar QR ${booking.booking_code}`}
+                                            className="rounded-lg bg-white p-2 shadow-sm transition-transform hover:scale-105"
+                                        >
                                             <QRCode id={`qr-${booking.booking_code}`} value={booking.booking_code} size={100} />
-                                        </div>
-                                        <p className="mt-3 text-center text-xs font-medium text-gray-500 dark:text-zinc-400">Scan at Entrance</p>
+                                        </button>
+                                        <p className="mt-3 text-center text-xs font-medium text-gray-500 dark:text-zinc-400">
+                                            Ketuk QR untuk memperbesar, lalu tunjukkan di pintu masuk.
+                                        </p>
 
                                         <button
                                             onClick={() => downloadQR(booking)}
@@ -484,6 +494,24 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                     </div>
                 )}
             </div>
+
+            {/* Radix menutupnya juga lewat tombol Escape dan ketukan di luar kotak */}
+            <Dialog open={enlargedBooking !== null} onOpenChange={(open) => !open && setEnlargedBooking(null)}>
+                <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white text-center text-gray-900 dark:bg-white">
+                    {enlargedBooking && (
+                        <>
+                            <DialogTitle className="px-6 text-lg font-bold">{enlargedBooking.showtime.movie.title}</DialogTitle>
+                            <DialogDescription className="text-sm text-gray-600">
+                                {formatDate(enlargedBooking.showtime.show_date)}, {enlargedBooking.showtime.start_time.substring(0, 5)} WIB
+                                <br />
+                                {enlargedBooking.showtime.studio.name}, kursi {enlargedBooking.tickets.map((t) => t.seat_code).join(', ')}
+                            </DialogDescription>
+                            <QRCode value={enlargedBooking.booking_code} size={320} className="mx-auto h-auto w-full max-w-xs" />
+                            <p className="font-mono text-sm font-bold">{enlargedBooking.booking_code}</p>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
 
             {/* --- MODAL DETAIL TAGIHAN --- */}
             {isDetailModalOpen && selectedBookingForDetail && (

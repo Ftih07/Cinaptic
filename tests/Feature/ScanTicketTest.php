@@ -61,7 +61,7 @@ test('halaman hanya bisa dibuka admin', function () {
 test('halaman yang sudah terbuka menolak pengguna yang bukan admin lagi', function () {
     $booking = scanBooking();
     $page = Livewire::test(ScanTicket::class);
-    auth()->user()->update(['role' => 'customer']);
+    auth()->user()->forceFill(['role' => 'customer'])->save();
 
     $page->call('processScan', 'TRX-UJI')->assertForbidden();
     expect(scanStatuses($booking))->toBe(['valid']);

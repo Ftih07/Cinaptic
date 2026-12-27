@@ -69,8 +69,8 @@ class DemoSeeder extends Seeder
     {
         $make = function (string $name, string $email, string $role, bool $show) {
             $password = Str::password(14, symbols: false);
-            $user = User::create(['name' => $name, 'email' => $email, 'password' => $password, 'role' => $role]);
-            $user->forceFill(['email_verified_at' => now()])->save();
+            $user = User::create(['name' => $name, 'email' => $email, 'password' => $password]);
+            $user->forceFill(['role' => $role, 'email_verified_at' => now()])->save();
             if ($show) {
                 self::$credentials[] = [$role === 'admin' ? 'Admin' : 'Customer', $email, $password];
             }

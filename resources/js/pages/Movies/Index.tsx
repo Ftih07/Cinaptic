@@ -1,7 +1,8 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Movie } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react'; // 👈 Tambahkan usePage
 import { PageProps } from '@inertiajs/core'; // 👈 Tambahkan PageProps
+import { Head, Link, router, usePage } from '@inertiajs/react'; // 👈 Tambahkan usePage
 import { useState } from 'react';
 
 // 1. Tambahkan SharedProps (seperti di Home)
@@ -10,7 +11,10 @@ interface SharedProps extends PageProps {
 }
 
 interface Props {
-    movies: Movie[];
+    movies: {
+        data: Movie[];
+        links: { url: string | null; label: string; active: boolean }[];
+    };
     selectedDate: string | null;
 }
 
@@ -22,7 +26,6 @@ export default function Index({ movies, selectedDate }: Props) {
 
     // 3. Buat Clean URL untuk menghindari Duplicate Content SEO
     const cleanUrl = `${props.appUrl}${url.split('?')[0]}`;
-    const ogImageUrl = `${props.appUrl}/images/cinaptic-og.png`;
 
     // Fungsi otomatis generate tanggal 14 hari ke depan
     const generateDates = (days = 14) => {
@@ -60,31 +63,11 @@ export default function Index({ movies, selectedDate }: Props) {
             <Head>
                 <title>Daftar Film Bioskop Terlengkap | Cinaptic</title>
                 <meta
+                    head-key="description"
                     name="description"
                     content="Cari dan temukan daftar lengkap film yang sedang tayang dan akan segera tayang di bioskop. Pesan tiket bioskop online dengan mudah di Cinaptic."
                 />
-
-                {/* Canonical URL: Sangat penting untuk halaman ber-filter */}
                 <link rel="canonical" href={cleanUrl} />
-
-                {/* Open Graph */}
-                <meta property="og:title" content="Daftar Film Bioskop Terlengkap | Cinaptic" />
-                <meta
-                    property="og:description"
-                    content="Cari dan temukan daftar lengkap film yang sedang tayang dan akan segera tayang di bioskop."
-                />
-                <meta property="og:url" content={cleanUrl} />
-                <meta property="og:image" content={ogImageUrl} />
-                <meta property="og:type" content="website" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content="Daftar Film Bioskop Terlengkap | Cinaptic" />
-                <meta
-                    name="twitter:description"
-                    content="Cari dan temukan daftar lengkap film yang sedang tayang dan akan segera tayang di bioskop."
-                />
-                <meta name="twitter:image" content={ogImageUrl} />
             </Head>
 
             <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8">
@@ -145,7 +128,8 @@ export default function Index({ movies, selectedDate }: Props) {
                                 <Link key={movie.id} href={route('movies.show', movie.slug)} className="group relative block">
                                     <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-gray-200 transition-transform duration-300 group-hover:z-10 group-hover:scale-105 group-hover:shadow-xl dark:bg-zinc-800">
                                         <img
-                                            src={`/storage/${movie.poster}`}
+                                            src={storageUrl(movie.poster)}
+                                            onError={showNoImage}
                                             alt={movie.title}
                                             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
                                         />

@@ -54,6 +54,7 @@ class ProductForm
                         Section::make('Gambar Produk')->schema([
                             FileUpload::make('image')
                                 ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']) // SVG bisa berisi skrip
                                 ->directory('products')
                                 ->disk('public') // Wajib pakai ini
                                 ->imageEditor()  // Biar admin bisa potong/crop gambar di web

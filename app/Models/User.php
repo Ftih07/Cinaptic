@@ -27,7 +27,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'email',
         'password',
         'google_id',
-        'role',
         'profile_image',
     ];
 

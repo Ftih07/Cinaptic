@@ -116,6 +116,7 @@ class PostForm
                             FileUpload::make('thumbnail')
                                 ->label('Gambar Utama (Thumbnail)')
                                 ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']) // SVG bisa berisi skrip
                                 ->directory('post-thumbnails')
                                 ->disk('public') // PENTING biar gak broken image
                                 ->imageEditor()

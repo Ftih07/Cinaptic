@@ -39,7 +39,7 @@ class BookingProductsTable
                     ->label('Foto')
                     ->circular()
                     ->disk('public')
-                    ->defaultImageUrl(url('/images/placeholder-snack.png')), // Opsional kalau fotonya kosong
+                    ->defaultImageUrl(url('/images/no-image.svg')), // Opsional kalau fotonya kosong
 
                 TextColumn::make('product.name')
                     ->searchable()

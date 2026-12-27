@@ -23,16 +23,8 @@ class BookingController extends Controller
     // 1. Nampilin UI Milih Kursi
     public function show(Showtime $showtime, SeatService $seatService, BookingPaymentService $bookingPayment, PromoService $promoService)
     {
-        // --- VALIDASI WAKTU TAYANG ---
-        $endTime = Carbon::parse($showtime->show_date . ' ' . $showtime->end_time);
-
-        if (now()->greaterThan($endTime)) {
-            return redirect()->route('movies.index')
-                ->with('error', 'Maaf, jadwal tayang film ini sudah berakhir.');
-        }
-
-        if ($showtime->canceled_at !== null) {
-            return redirect()->route('movies.index')->with('message', 'Maaf, jadwal ini dibatalkan.');
+        if ($problem = $showtime->saleProblem()) {
+            return redirect()->route('movies.show', $showtime->movie->slug)->with('error', $problem);
         }
 
         $bookingPayment->expireStale();
@@ -52,14 +44,9 @@ class BookingController extends Controller
     public function snackSelection(Request $request, Showtime $showtime, BookingPaymentService $bookingPayment, PromoService $promoService)
     {
         $promoService->expirePoints($request->user());
-        $endTime = Carbon::parse($showtime->show_date . ' ' . $showtime->end_time);
-        if (now()->greaterThan($endTime)) {
-            return redirect()->route('movies.index')
-                ->with('error', 'Maaf, jadwal tayang film ini sudah berakhir.');
-        }
 
-        if ($showtime->canceled_at !== null) {
-            return redirect()->route('movies.index')->with('message', 'Maaf, jadwal ini dibatalkan.');
+        if ($problem = $showtime->saleProblem()) {
+            return redirect()->route('movies.show', $showtime->movie->slug)->with('error', $problem);
         }
 
         $selectedSeats = $request->input('seats', []);
@@ -95,6 +82,10 @@ class BookingController extends Controller
     // (NEW) Method untuk preview kalkulasi harga real-time di frontend
     public function calculateCheckout(Request $request, Showtime $showtime, PromoService $promoService, SnackOrderService $snackOrder)
     {
+        if ($problem = $showtime->saleProblem()) {
+            return response()->json(['message' => $problem], 422);
+        }
+
         $request->validate([
             ...SeatService::rules($showtime),
             ...SnackOrderService::rules(),
@@ -129,9 +120,8 @@ class BookingController extends Controller
     // 3. Proses Checkout utama
     public function checkout(Request $request, Showtime $showtime, PromoService $promoService, SnackOrderService $snackOrder, SeatService $seatService, BookingPaymentService $bookingPayment)
     {
-        $endTime = \Carbon\Carbon::parse($showtime->show_date . ' ' . $showtime->end_time);
-        if (now()->greaterThan($endTime)) {
-            return response()->json(['message' => 'Jadwal tayang sudah berakhir. Transaksi tidak dapat dilanjutkan.'], 422);
+        if ($problem = $showtime->saleProblem()) {
+            return response()->json(['message' => $problem], 422);
         }
 
         $request->validate([

@@ -1,8 +1,10 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Product, ProductCategory } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import axios, { AxiosError } from 'axios';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 // 1. Tambahkan tipe data khusus untuk booking
 interface BookingData {
@@ -80,7 +82,7 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
 
     // --- LOGIKA CHECKOUT SUSULAN ---
     const handleCheckout = async () => {
-        if (cart.length === 0) return alert('Pilih minimal 1 menu F&B!');
+        if (cart.length === 0) return toast.error('Pilih minimal 1 menu F&B!');
 
         setIsProcessing(true);
         try {
@@ -103,27 +105,29 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
                         const confirmation = await axios.post<{ status: string }>(
                             route('history.confirm-snacks', [booking.id, responseToken.data.order_code]),
                         );
-                        alert(confirmation.data.status === 'paid' ? 'Pembayaran Sukses! F&B berhasil ditambahkan ke tiketmu.' : waitingMessage);
+                        toast.success(
+                            confirmation.data.status === 'paid' ? 'Pembayaran berhasil. F&B sudah ditambahkan ke tiketmu.' : waitingMessage,
+                        );
                     } catch {
-                        alert(waitingMessage);
+                        toast(waitingMessage);
                     }
                     router.visit(route('history.index'));
                 },
                 onPending: function () {
-                    alert('Harap selesaikan pembayaran. F&B otomatis masuk ke tiket setelah lunas.');
+                    toast('Harap selesaikan pembayaran. F&B otomatis masuk ke tiket setelah lunas.');
                     router.visit(route('history.index'));
                 },
                 onError: function () {
-                    alert('Pembayaran gagal atau dibatalkan.');
+                    toast.error('Pembayaran gagal atau dibatalkan.');
                 },
                 onClose: function () {
-                    alert('Pembayaran dibatalkan.');
+                    toast('Pembayaran dibatalkan.');
                 },
             });
         } catch (error) {
             console.error('Checkout error', error);
             const axiosError = error as AxiosError<{ message: string }>;
-            alert(axiosError.response?.data?.message || 'Terjadi kesalahan sistem.');
+            toast.error(axiosError.response?.data?.message || 'Terjadi kesalahan sistem.');
         } finally {
             setIsProcessing(false);
         }
@@ -167,12 +171,10 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
                                                 >
                                                     <div className="aspect-square w-full overflow-hidden bg-white dark:bg-zinc-900">
                                                         <img
-                                                            src={`/storage/${product.image}`}
+                                                            src={storageUrl(product.image)}
                                                             alt={product.name}
                                                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                                            onError={(e) =>
-                                                                (e.currentTarget.src = 'https://via.placeholder.com/200x200?text=No+Image')
-                                                            }
+                                                            onError={showNoImage}
                                                         />
                                                     </div>
                                                     <div className="flex flex-1 flex-col justify-between p-4">

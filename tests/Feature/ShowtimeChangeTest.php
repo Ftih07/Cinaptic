@@ -266,7 +266,7 @@ test('jadwal yang dibatalkan hilang dari situs dan tidak bisa dibeli', function 
     $this->get(route('movies.index', ['date' => '2026-12-26']))
         ->assertInertia(fn (AssertableInertia $page) => $page->component('Movies/Index', false)->has('movies.data', 0));
 
-    $this->actingAs($this->buyer)->get(route('booking.show', $this->showtime))->assertRedirect(route('movies.index'));
+    $this->actingAs($this->buyer)->get(route('booking.show', $this->showtime))->assertRedirect(route('movies.show', $this->showtime->movie->slug));
     $this->postJson(route('booking.checkout', $this->showtime), ['seats' => ['A1']])->assertUnprocessable();
     expect(Booking::count())->toBe(0);
 });
@@ -297,7 +297,7 @@ test('jadwal yang sudah selesai tidak bisa dibatalkan', function () {
 
 test('hanya admin yang bisa membatalkan jadwal', function () {
     $page = Livewire::actingAs($this->admin)->test(ListShowtimes::class);
-    $this->admin->update(['role' => 'customer']);
+    $this->admin->forceFill(['role' => 'customer'])->save();
     $this->actingAs($this->admin->fresh());
 
     $page->assertTableActionHidden('cancelShowtime', $this->showtime);

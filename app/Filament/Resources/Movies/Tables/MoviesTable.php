@@ -19,7 +19,7 @@ class MoviesTable
                     ->label('Poster')
                     ->disk('public') // <--- TAMBAHIN INI BIAR SAMA KAYAK DI FORM
                     ->circular() // Bikin posternya jadi bulat (kalau mau kotak hapus ini)
-                    ->defaultImageUrl(url('/images/placeholder-movie.png')), // Opsional kalau kosong
+                    ->defaultImageUrl(url('/images/no-image.svg')), // Opsional kalau kosong
 
                 TextColumn::make('title')
                     ->label('Judul Film')

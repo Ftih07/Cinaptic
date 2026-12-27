@@ -1,6 +1,7 @@
 import type { NavItem, PageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
 
 import PageLoader from '@/components/PageLoader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -10,23 +11,28 @@ interface LayoutProps extends PropsWithChildren {
     title?: string;
 }
 
-// Bikin ekstensi tipe sementara buat nangkap appUrl (biar TypeScript nggak ngomel)
 interface CustomPageProps extends PageProps {
-    appUrl?: string;
+    flash?: { message: string | null; error: string | null; id: string };
 }
 
+/** Pesan yang sudah tampil. Inertia mengirim ulang isi halaman lama saat tombol kembali ditekan. */
+const shownFlashes = new Set<string>();
+
 export default function MainLayout({ children, title }: LayoutProps) {
-    // 2. Tangkap appUrl dari Laravel (yang udah kita set di HandleInertiaRequests sebelumnya)
-    const { auth, appUrl } = usePage<CustomPageProps>().props;
+    const { auth, flash } = usePage<CustomPageProps>().props;
     const { url } = usePage();
 
     // 3. SETTING DEFAULT META TAGS
     const defaultTitle = 'Cinaptic - Booking Tiket Bioskop Gak Pake Ribet';
     const defaultDesc =
         'Platform terbaik untuk pesan tiket bioskop dan camilan tanpa antri. Dapatkan info film terbaru dan promo menarik setiap harinya!';
-    // Coba pakai appUrl dari backend, kalau gagal fallback ke window.location
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : `${appUrl || ''}${url}`;
-    const ogImageUrl = `${appUrl || ''}/images/cinaptic-og.png`;
+
+    useEffect(() => {
+        if (!flash || shownFlashes.has(flash.id)) return;
+        shownFlashes.add(flash.id);
+        if (flash.message) toast.success(flash.message);
+        if (flash.error) toast.error(flash.error);
+    }, [flash]);
 
     const [open, setOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -92,26 +98,21 @@ export default function MainLayout({ children, title }: LayoutProps) {
 
     return (
         <div className="min-h-screen bg-gray-50 font-sans text-gray-900 transition-colors duration-300 selection:bg-red-600 selection:text-white dark:bg-zinc-950 dark:text-zinc-100">
-            {/* 4. SUNTIKKAN DEFAULT META TAGS KE HEAD */}
+            {/* Tag untuk pratinjau WhatsApp dan media sosial ditulis server, di app.blade.php */}
             <Head>
                 {/* Title akan dinamis: Kalau halaman child ngirim title, pakai itu. Kalau nggak, pakai default. */}
                 <title>{title ? `${title} | Cinaptic` : defaultTitle}</title>
                 <meta name="description" content={defaultDesc} head-key="description" />
-                <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-                {/* Default Open Graph */}
-                <meta property="og:title" content={title ? `${title} | Cinaptic` : defaultTitle} head-key="og:title" />
-                <meta property="og:description" content={defaultDesc} head-key="og:description" />
-                <meta property="og:url" content={currentUrl} head-key="og:url" />
-                <meta property="og:image" content={ogImageUrl} head-key="og:image" />
-                <meta property="og:type" content="website" head-key="og:type" />
-
-                {/* Default Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" head-key="twitter:card" />
-                <meta name="twitter:title" content={title ? `${title} | Cinaptic` : defaultTitle} head-key="twitter:title" />
-                <meta name="twitter:description" content={defaultDesc} head-key="twitter:description" />
-                <meta name="twitter:image" content={ogImageUrl} head-key="twitter:image" />
             </Head>
+
+            <Toaster
+                position="bottom-center"
+                toastOptions={{
+                    duration: 5000,
+                    style: { borderRadius: '10px', background: '#27272a', color: '#fff' },
+                    ariaProps: { role: 'status', 'aria-live': 'polite' },
+                }}
+            />
 
             {/* Header / Navigasi (SAMA SEPERTI SEBELUMNYA) */}
             <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80">

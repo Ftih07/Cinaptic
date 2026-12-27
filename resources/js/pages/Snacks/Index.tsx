@@ -1,4 +1,5 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 // Pastikan kamu sudah buat interface untuk ProductCategory dan Product di '@/types'
@@ -25,26 +26,14 @@ export default function SnackIndex({ categories = [] }: Props) {
         router.visit(route('movies.index')); // Sesuaikan dengan nama route halaman list film kamu
     };
 
-    const pageTitle = "Katalog F&B (Camilan & Minuman)";
-    const pageDesc = "Lengkapi pengalaman nontonmu dengan pilihan camilan dan minuman terbaik dari Cinaptic. Cek menu popcorn, minuman segar, dan paket combo hemat di sini.";
-    const heroImageUrl = "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?q=80&w=2070&auto=format&fit=crop";
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const pageTitle = 'Katalog F&B (Camilan & Minuman)';
+    const pageDesc =
+        'Lengkapi pengalaman nontonmu dengan pilihan camilan dan minuman terbaik dari Cinaptic. Cek menu popcorn, minuman segar, dan paket combo hemat di sini.';
 
     return (
         <MainLayout>
-            <Head>
+            <Head title={pageTitle}>
                 <meta name="description" content={pageDesc} head-key="description" />
-
-                {/* Open Graph (Facebook, WhatsApp) */}
-                <meta property="og:title" content={`${pageTitle} | Cinaptic`} head-key="og:title" />
-                <meta property="og:description" content={pageDesc} head-key="og:description" />
-                <meta property="og:image" content={heroImageUrl} head-key="og:image" />
-                <meta property="og:url" content={currentUrl} head-key="og:url" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:title" content={`${pageTitle} | Cinaptic`} head-key="twitter:title" />
-                <meta name="twitter:description" content={pageDesc} head-key="twitter:description" />
-                <meta name="twitter:image" content={heroImageUrl} head-key="twitter:image" />
             </Head>
 
             {/* HERO SECTION ALA MOVIE DETAIL */}
@@ -88,10 +77,10 @@ export default function SnackIndex({ categories = [] }: Props) {
                                     >
                                         <div className="mb-4 aspect-square overflow-hidden rounded-xl bg-gray-100 dark:bg-zinc-800">
                                             <img
-                                                src={`/storage/${product.image}`}
+                                                src={storageUrl(product.image)}
                                                 alt={product.name}
                                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                                onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/300x300?text=No+Image')}
+                                                onError={showNoImage}
                                             />
                                         </div>
                                         <div className="flex flex-col gap-1">
@@ -117,10 +106,10 @@ export default function SnackIndex({ categories = [] }: Props) {
                     <div className="animate-in fade-in zoom-in w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl duration-200 dark:border-zinc-800 dark:bg-zinc-900">
                         <div className="relative aspect-[4/3] w-full bg-zinc-800">
                             <img
-                                src={`/storage/${selectedProduct.image}`}
+                                src={storageUrl(selectedProduct.image)}
                                 alt={selectedProduct.name}
                                 className="h-full w-full object-cover"
-                                onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/500x375?text=No+Image')}
+                                onError={showNoImage}
                             />
                             {/* Close Button Top Right */}
                             <button

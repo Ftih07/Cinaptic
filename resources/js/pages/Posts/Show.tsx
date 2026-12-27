@@ -1,7 +1,9 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { PageProps } from '@inertiajs/core';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 // Interface untuk Komentar & Reply
 interface Comment {
@@ -58,11 +60,10 @@ interface SharedProps extends PageProps {
     auth: {
         user: unknown | null; // unknown lebih aman daripada any
     };
-    appUrl: string;
 }
 
 export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
-    const { auth, appUrl } = usePage<SharedProps>().props;
+    const { auth } = usePage<SharedProps>().props;
 
     // State Komentar Utama
     const [commentText, setCommentText] = useState('');
@@ -100,17 +101,17 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
     // LOGIKA LIKE, SAVE & COMMENT
     // ==========================================
     const toggleLike = () => {
-        if (!auth?.user) return alert('Silakan Log In terlebih dahulu untuk menyukai artikel ini.');
+        if (!auth?.user) return toast.error('Silakan Log In terlebih dahulu untuk menyukai artikel ini.');
         router.post(route('posts.like', post.id), {}, { preserveScroll: true });
     };
 
     const toggleSave = () => {
-        if (!auth?.user) return alert('Silakan Log In terlebih dahulu untuk menyimpan artikel ini.');
+        if (!auth?.user) return toast.error('Silakan Log In terlebih dahulu untuk menyimpan artikel ini.');
         router.post(route('posts.save', post.id), {}, { preserveScroll: true });
     };
 
     // Misalnya terlalu sering mengirim, atau komentar yang dibalas sudah dihapus
-    const showCommentError = (errors: Record<string, string>) => alert(Object.values(errors)[0]);
+    const showCommentError = (errors: Record<string, string>) => toast.error(Object.values(errors)[0]);
 
     // Kirim Komentar Utama
     const submitComment = (e: React.FormEvent) => {
@@ -149,25 +150,10 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
         );
     };
 
-    const thumbnailUrl = post.thumbnail ? `${appUrl}/storage/${post.thumbnail}` : `${appUrl}/images/default-poster.png`;
-
     return (
         <MainLayout>
-            <Head>
+            <Head title={post.title}>
                 <meta name="description" content={post.excerpt || undefined} head-key="description" />
-
-                {/* Open Graph (Facebook, WhatsApp) */}
-                <meta property="og:title" content={`${post.title} | Cinaptic`} head-key="og:title" />
-                <meta property="og:description" content={post.excerpt || undefined} head-key="og:description" />
-                <meta property="og:image" content={thumbnailUrl} head-key="og:image" />
-                <meta property="og:url" content={postUrl} head-key="og:url" />
-                <meta property="og:type" content="article" head-key="og:type" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" head-key="twitter:card" />
-                <meta name="twitter:title" content={`${post.title} | Cinaptic`} head-key="twitter:title" />
-                <meta name="twitter:description" content={post.excerpt || undefined} head-key="twitter:description" />
-                <meta name="twitter:image" content={thumbnailUrl} head-key="twitter:image" />
             </Head>
 
             {/* ARTIKEL UTAMA */}
@@ -218,15 +204,7 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                 </div>
 
                 <div className="mb-12 overflow-hidden rounded-2xl bg-gray-100 shadow-xl dark:bg-zinc-800">
-                    <img
-                        src={
-                            post.thumbnail
-                                ? `/storage/${post.thumbnail}`
-                                : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1200&auto=format&fit=crop'
-                        }
-                        alt={post.title}
-                        className="aspect-video w-full object-cover"
-                    />
+                    <img src={storageUrl(post.thumbnail)} onError={showNoImage} alt={post.title} className="aspect-video w-full object-cover" />
                 </div>
 
                 <div
@@ -499,11 +477,8 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                                 >
                                     <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                         <img
-                                            src={
-                                                relPost.thumbnail
-                                                    ? `/storage/${relPost.thumbnail}`
-                                                    : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop'
-                                            }
+                                            src={storageUrl(relPost.thumbnail)}
+                                            onError={showNoImage}
                                             alt={relPost.title}
                                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                         />

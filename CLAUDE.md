@@ -36,6 +36,7 @@ Versi dari berkas lock:
 | `app/Services/ShowtimeService.php` | Mengubah dan membatalkan jadwal di panel, lalu mengabari pembeli yang sudah lunas |
 | `app/Mail/` | `TicketPaid` (e-tiket dengan QR berisi `booking_code`, juga saat jadwalnya diubah) dan `BookingCanceled`. Dikirim lewat `app/Services/BuyerMail.php`; tampilannya di `resources/views/mail/` |
 | `app/Services/SnackOrderService.php` | Pesanan snack: validasi, harga dari tabel `products`, dan pelunasan snack menyusul |
+| `app/Services/PageMeta.php` | Judul, ringkasan, dan gambar untuk pratinjau tautan, ditulis server di `app.blade.php` karena WhatsApp tidak menjalankan JavaScript |
 | `app/Services/PreviousPage.php` | Halaman tujuan setelah masuk dan keluar; menolak alamat di luar situs |
 | `app/Services/AccountService.php` | Pembeli menghapus akunnya sendiri: ditolak bila masih ada pesanan berjalan; bila pernah memesan, data pribadinya dihapus tetapi barisnya tetap ada |
 | `app/Services/SocialLoginService.php` | Aturan akun untuk login Google dan Facebook; aktif hanya bila kuncinya terisi |
@@ -64,7 +65,7 @@ Situs penonton memakai React dan Inertia. Panel `/admin` memakai Filament; janga
 ```bash
 composer dev                  # server, antrean, dan Vite
 php artisan config:clear      # WAJIB sebelum test, lihat Jebakan
-php artisan test              # 1216 test, sekitar 1,5 menit
+php artisan test              # 1240 test, sekitar 1,5 menit
 php artisan test --filter=NamaTest
 npm run build
 vendor/bin/pint --test        # cek gaya PHP
@@ -75,7 +76,7 @@ npx tsc --noEmit
 
 - `npm run lint` dan `npm run format` **mengubah** berkas.
 - `DemoSeederTest` dan `DemoDailyTest` menjalankan seeder sekali per proses lalu memakai barisnya bersama (`seedDemo()` di `tests/Pest.php`), jadi waktunya harus sama: 25 Des 2026 pukul 12.00. Di image Sail, `XDEBUG_MODE=off` mempercepat semua test.
-- Keadaan awal 25 Des 2026: test, build, dan eslint lulus. Pint gagal, Prettier menemukan 12 berkas (9 sejak 27 Desember), dan `tsc` memberi 11 error. Jangan menambah pelanggaran baru.
+- Keadaan awal 25 Des 2026: test, build, dan eslint lulus. Pint gagal, Prettier menemukan 12 berkas (6 sejak 27 Desember), dan `tsc` memberi 11 error (0 sejak 27 Desember). Jangan menambah pelanggaran baru.
 
 ## Konvensi
 
@@ -122,6 +123,8 @@ npx tsc --noEmit
 
 **Jadwal bentrok** ditolak oleh formulir jadwal di panel lewat `Showtime::overlapping()`. `Showtime::create()` langsung tidak memeriksanya. Pakai `whereTime`, karena SQLite menyimpan jam kiriman formulir tanpa detik.
 
+**Tiket dijual sampai 30 menit setelah film mulai.** Batasnya hanya di `Showtime::onSale()` untuk kueri dan `saleProblem()` untuk satu jadwal; ubah keduanya bersamaan. Snack menyusul tetap bisa sampai film selesai.
+
 **Jadwal yang dibatalkan tetap ada di `showtimes`** dengan `canceled_at` terisi. Kueri baru untuk penonton, agen, atau angka operasional harus memakai `Showtime::active()`; `Movie::showtimes()` sudah menyaringnya. Pesanannya menjadi `canceled`, poin dan kuota promonya dikembalikan, sedangkan uangnya dikembalikan manual. Jadwal yang sudah punya pesanan tidak bisa dihapus lewat model.
 
 **Hapus data di basis data berantai sampai ke pesanan.** Model yang menyimpan riwayat penjualan (film, studio, jadwal, produk, kategorinya, akun, pesanan, tiket, snack) memakai `app/Models/Concerns/GuardsDeletion.php`: `delete()` mengembalikan `false` dan `deletionProblem()` memberi alasannya, yang tampil di panel. `Model::where(...)->delete()` melewatinya. Model baru yang dirujuk pesanan harus ikut memakainya.
@@ -146,7 +149,9 @@ npx tsc --noEmit
 - Angka omzet dan tiket terjual memakai `Booking::paid()`, menurut `created_at`; tidak ada kolom `paid_at` di `bookings`.
 - Akun yang belum terverifikasi boleh masuk, karena tautan verifikasi dan kirim ulang butuh login. Jangan menolaknya di `LoginRequest`.
 - Email dari Facebook tidak dianggap terverifikasi, jadi tidak pernah dipakai untuk menautkan akun.
-- Flash `error` tidak dibagikan ke React; hanya `message`.
+- Flash `message` dan `error` tampil di semua halaman yang memakai `MainLayout`. Untuk pesan lain pakai `toast`, bukan `alert()`.
+- `role` tidak ada di `$fillable` milik `User`; isi lewat `forceFill()`.
+- Gambar unggahan di panel hanya JPG, PNG, dan WEBP. Data demo sendiri memakai SVG buatan `DemoSeeder`.
 - Pembatas permintaan ada di `AppServiceProvider` dan memakai nama (`throttle:checkout`). Bentuk `throttle:30,1` memakai satu hitungan bersama untuk semua rute milik akun itu.
 - Pustaka pemindai QR disimpan di `public/js/` dengan versi di nama berkasnya. Jangan memuat skrip dari CDN.
 - `PostSeeder` dan `PostFactory` memakai judul film komersial. Jangan dipakai untuk demo.

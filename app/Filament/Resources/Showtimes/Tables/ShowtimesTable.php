@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Showtimes\Tables;
 
 use App\Models\Showtime;
 use App\Models\Studio;
+use App\Services\SeatService;
 use App\Services\ShowtimeService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -23,6 +24,9 @@ class ShowtimesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('studio')->withCount([
+                'tickets as held_count' => fn (Builder $query) => $query->whereIn('bookings.status', SeatService::HOLDING_STATUSES),
+            ]))
             ->columns([
                 // Kita panggil relasi ke tabel movie untuk ambil title-nya
                 TextColumn::make('movie.title')
@@ -53,6 +57,11 @@ class ShowtimesTable
                     })
                     ->icon('heroicon-o-clock'),
 
+                TextColumn::make('filled')
+                    ->label('Terisi')
+                    ->state(fn (Showtime $record): string => "{$record->held_count}/{$record->studio->capacity}")
+                    ->tooltip('Kursi yang sudah lunas atau sedang menunggu pembayaran'),
+
                 TextColumn::make('price')
                     ->label('Harga Tiket')
                     ->money('IDR', locale: 'id_ID') // Format uang Rupiah yang bener
@@ -71,8 +80,14 @@ class ShowtimesTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('show_date', 'asc') // Default urutin dari jadwal terdekat
+            ->defaultSort(fn (Builder $query) => $query->orderBy('show_date')->orderBy('start_time'))
             ->filters([
+                SelectFilter::make('time')->label('Waktu')
+                    ->options(['upcoming' => 'Hari ini dan mendatang', 'past' => 'Sudah lewat'])
+                    ->default('upcoming')
+                    ->query(fn (Builder $query, array $data) => $query->when(
+                        $data['value'], fn (Builder $query, string $time) => $query->whereDate('show_date', $time === 'past' ? '<' : '>=', today()),
+                    )),
                 SelectFilter::make('studio')->label('Studio')->relationship('studio', 'name'),
                 SelectFilter::make('type')->label('Tipe Studio')
                     ->options(fn (): array => Studio::types())

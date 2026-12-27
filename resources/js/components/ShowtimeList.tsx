@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/display';
 import { Showtime } from '@/types';
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
@@ -151,7 +152,7 @@ export default function ShowtimeList({ groupedShowtimes }: Props) {
                         className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8 dark:border-zinc-800 dark:bg-zinc-900"
                     >
                         <h3 className="mb-6 inline-block rounded-lg bg-gray-100 px-4 py-2 text-lg font-bold text-gray-900 dark:bg-zinc-800 dark:text-white">
-                            📅 {new Date(date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                            📅 {formatDate(date)}
                         </h3>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {showtimes.map((showtime) => (

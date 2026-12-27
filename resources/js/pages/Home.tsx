@@ -1,7 +1,7 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Movie } from '@/types';
-import { PageProps } from '@inertiajs/core'; // 👈 Tambahkan baris ini
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 // 1. Tambahkan interface Post
@@ -40,11 +40,6 @@ interface Props {
     };
 }
 
-// Interface untuk props dari Laravel (HandleInertiaRequests)
-interface SharedProps extends PageProps {
-    appUrl: string;
-}
-
 export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, latestPosts, filters: initialFilters }: Props) {
     const [filters, setFilters] = useState({
         search: initialFilters?.search || '',
@@ -75,43 +70,15 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
     // Cek kalau hasil filter benar-benar kosong di kedua section
     const isDataEmpty = nowShowing.length === 0 && comingSoon.length === 0;
 
-    // Ambil 'url' dan 'props' global dari Inertia
-    const { url, props } = usePage<SharedProps>();
-
-    // Gabungkan APP_URL dari Laravel dengan path saat ini
-    // Hasilnya: "https://cinaptic.com/movies/spiderman"
-    const currentFullUrl = `${props.appUrl}${url}`;
-    const ogImageUrl = `${props.appUrl}/images/cinaptic-og.png`;
     return (
         <MainLayout>
             <Head>
                 <title>Cinaptic - Nonton & Booking Tiket Bioskop Tanpa Antri</title>
                 <meta
+                    head-key="description"
                     name="description"
                     content="Temukan film terbaru, jadwal bioskop, dan berita film terupdate di Cinaptic. Booking tiket dengan mudah sekarang juga!"
                 />
-                <meta name="keywords" content="film terbaru, jadwal bioskop, tiket bioskop, review film, cinaptic" />
-
-                {/* Open Graph (Untuk Social Media/WhatsApp share) */}
-                <meta property="og:title" content="Cinaptic - The big screen awaits" />
-                <meta property="og:description" content="Experience movies the way they're meant to be seen. Book your seat today." />
-
-                {/* PERBAIKAN 1 & 2: Ubah ke .png dan pakai URL absolut */}
-                <meta property="og:url" content={currentFullUrl} />
-                <meta property="og:image" content={ogImageUrl} />
-                <meta property="og:type" content="website" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content="Cinaptic - The big screen awaits" />
-                <meta name="twitter:description" content="Experience movies the way they're meant to be seen. Book your seat today." />
-
-                {/* PERBAIKAN 1 & 2: Ubah ke .png dan pakai URL absolut */}
-                <meta name="twitter:image" content={ogImageUrl} />
-
-                {/* PERBAIKAN 3: Preload gambar hero yang tadi ukurannya 1899 x 587 */}
-                {/* (Asumsinya kamu simpan dengan nama hero-bg.webp di folder public/images) */}
-                <link rel="preload" as="image" href="/images/hero-bg.webp" />
             </Head>
 
             {/* Generic CTA Hero Section */}
@@ -242,11 +209,8 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                                     {/* Thumbnail (Aspect Video 16:9) dengan Animasi Smooth */}
                                     <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                         <img
-                                            src={
-                                                post.thumbnail
-                                                    ? `/storage/${post.thumbnail}`
-                                                    : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop'
-                                            }
+                                            src={storageUrl(post.thumbnail)}
+                                            onError={showNoImage}
                                             alt={post.title}
                                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                         />
@@ -339,7 +303,12 @@ function PromoMovies({ movies }: { movies: PromoMovie[] }) {
                         href={`${route('movies.show', movie.slug)}#jadwal`}
                         className="flex gap-4 rounded-xl border border-gray-200 bg-white p-3 transition-colors hover:border-red-500 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-red-500"
                     >
-                        <img src={`/storage/${movie.poster}`} alt="" className="aspect-[2/3] w-20 shrink-0 rounded-md object-cover" />
+                        <img
+                            src={storageUrl(movie.poster)}
+                            onError={showNoImage}
+                            alt=""
+                            className="aspect-[2/3] w-20 shrink-0 rounded-md object-cover"
+                        />
                         <div className="flex min-w-0 flex-col justify-center gap-1">
                             <h3 className="line-clamp-2 font-bold text-gray-900 dark:text-white">{movie.title}</h3>
                             <p className="text-sm font-semibold text-red-600 dark:text-red-400">
@@ -374,7 +343,8 @@ function MovieCarousel({ title, movies }: CarouselProps) {
                     <Link key={movie.id} href={route('movies.show', movie.slug)} className="group relative block">
                         <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-gray-200 transition-transform duration-300 group-hover:z-10 group-hover:scale-105 group-hover:shadow-xl dark:bg-zinc-800">
                             <img
-                                src={`/storage/${movie.poster}`}
+                                src={storageUrl(movie.poster)}
+                                onError={showNoImage}
                                 alt={movie.title}
                                 className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
                             />

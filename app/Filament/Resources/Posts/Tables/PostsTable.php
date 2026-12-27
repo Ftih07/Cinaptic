@@ -22,7 +22,7 @@ class PostsTable
                     ->label('Thumbnail')
                     ->circular()
                     ->disk('public') // PENTING
-                    ->defaultImageUrl(url('/images/placeholder.png')),
+                    ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('title')
                     ->label('Judul Post')

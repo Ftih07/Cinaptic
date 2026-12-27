@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Services\PageMeta;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
@@ -84,7 +85,7 @@ class PostController extends Controller
             'isLiked' => $isLiked,
             'isSaved' => $isSaved,
             'relatedPosts' => $relatedPosts,
-        ]);
+        ])->withViewData('meta', PageMeta::for($post->title, $post->excerpt, $post->thumbnail, 'article'));
     }
 
     // ==========================================

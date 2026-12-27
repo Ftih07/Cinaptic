@@ -1,10 +1,10 @@
 import ShowtimeList from '@/components/ShowtimeList';
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { MovieDetail, Showtime } from '@/types';
 import { PageProps } from '@inertiajs/core'; // <--- 1. Import PageProps bawaan Inertia
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useEffect } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 // 1. Tambahkan Interface Post
 interface Post {
@@ -29,14 +29,11 @@ interface SharedProps extends PageProps {
     auth: {
         user: unknown | null; // Pakai unknown lebih aman di mata linter daripada any
     };
-    flash: {
-        message: string | null;
-    };
 }
 
 export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Props) {
     // Kasih default {}
-    const { auth, flash, appUrl } = usePage<SharedProps>().props;
+    const { auth } = usePage<SharedProps>().props;
 
     const getYouTubeEmbedUrl = (url: string | undefined) => {
         if (!url) return null;
@@ -47,27 +44,13 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
 
     const embedUrl = getYouTubeEmbedUrl(movie?.trailer_url);
 
-    useEffect(() => {
-        if (flash?.message) {
-            toast.success(flash.message, {
-                style: {
-                    borderRadius: '10px',
-                    background: '#27272a',
-                    color: '#fff',
-                },
-            });
-        }
-    }, [flash?.message]);
-
     // --- LOGIC SHARE ---
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const shareText = `Eh, nonton film "${movie.title}" yuk di Cinaptic!`;
 
     const handleCopyLink = () => {
         navigator.clipboard.writeText(shareUrl);
-        toast.success('Link berhasil disalin ke clipboard! 📋', {
-            style: { borderRadius: '10px', background: '#27272a', color: '#fff' },
-        });
+        toast.success('Tautan berhasil disalin.');
     };
 
     const shareWA = () => window.open(`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank');
@@ -84,30 +67,16 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
 
     return (
         <MainLayout>
-            <Toaster position="bottom-right" />
-
             {/* 2. SEO META TAGS SPECIFIC UNTUK MOVIE INI */}
-            <Head>
+            <Head title={movie.title}>
                 <meta name="description" content={movie.description || undefined} head-key="description" />
-
-                {/* Open Graph (Facebook, WhatsApp) */}
-                <meta property="og:title" content={`${movie.title} | Cinaptic`} head-key="og:title" />
-                <meta property="og:description" content={movie.description || ''} head-key="og:description" />
-                <meta property="og:image" content={`${appUrl}/storage/${movie.poster}`} head-key="og:image" />
-                <meta property="og:url" content={shareUrl} head-key="og:url" />
-                <meta property="og:type" content="video.movie" head-key="og:type" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" head-key="twitter:card" />
-                <meta name="twitter:title" content={`${movie.title} | Cinaptic`} head-key="twitter:title" />
-                <meta name="twitter:description" content={movie.description || ''} head-key="twitter:description" />
-                <meta name="twitter:image" content={`${appUrl}/storage/${movie.poster}`} head-key="twitter:image" />
             </Head>
 
             <section className="relative w-full overflow-hidden bg-black pt-8 pb-12 md:pt-16 lg:pb-20">
                 <div className="absolute inset-0 z-0">
                     <img
-                        src={`/storage/${movie.poster}`}
+                        src={storageUrl(movie.poster)}
+                        onError={showNoImage}
                         alt={movie.title}
                         className="h-full w-full object-cover opacity-20 blur-md dark:opacity-30"
                     />
@@ -118,7 +87,8 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                     <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[280px,1fr] lg:gap-12">
                         <div className="mx-auto w-[200px] md:w-full">
                             <img
-                                src={`/storage/${movie.poster}`}
+                                src={storageUrl(movie.poster)}
+                                onError={showNoImage}
                                 alt={movie.title}
                                 className="aspect-[2/3] w-full rounded-xl object-cover shadow-2xl ring-1 ring-gray-200 dark:ring-zinc-800"
                             />
@@ -313,11 +283,8 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                             >
                                 <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                     <img
-                                        src={
-                                            post.thumbnail
-                                                ? `/storage/${post.thumbnail}`
-                                                : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop'
-                                        }
+                                        src={storageUrl(post.thumbnail)}
+                                        onError={showNoImage}
                                         alt={post.title}
                                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                     />

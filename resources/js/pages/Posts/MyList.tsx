@@ -1,4 +1,5 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -27,7 +28,7 @@ export default function MyList({ savedPosts, likedPosts }: Props) {
 
     return (
         <MainLayout>
-            <Head title="My Reading List | Cinaptic" />
+            <Head title="My Reading List" />
 
             {/* Generic CTA Hero Section */}
             <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
@@ -116,11 +117,8 @@ export default function MyList({ savedPosts, likedPosts }: Props) {
                         >
                             <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                 <img
-                                    src={
-                                        post.thumbnail
-                                            ? `/storage/${post.thumbnail}`
-                                            : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop'
-                                    }
+                                    src={storageUrl(post.thumbnail)}
+                                    onError={showNoImage}
                                     alt={post.title}
                                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                 />

@@ -75,6 +75,7 @@ class MovieForm
                             FileUpload::make('poster')
                                 ->label('Poster Film')
                                 ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']) // SVG bisa berisi skrip
                                 ->directory('movie-posters')
                                 ->disk('public')
                                 ->imageEditor() // Tambahan fitur biar admin bisa nge-crop gambar

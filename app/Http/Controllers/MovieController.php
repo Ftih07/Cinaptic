@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Movie;
 use App\Models\Post;
 use App\Services\BookingPaymentService;
+use App\Services\PageMeta;
 use App\Services\PromoService;
 use App\Services\SeatService;
 use Illuminate\Http\Request;
@@ -74,6 +75,6 @@ class MovieController extends Controller
             'movie' => $movie,
             'groupedShowtimes' => $groupedShowtimes,
             'relatedPosts' => $relatedPosts, // Kirim ke React
-        ]);
+        ])->withViewData('meta', PageMeta::for($movie->title, $movie->description, $movie->poster, 'video.movie'));
     }
 }

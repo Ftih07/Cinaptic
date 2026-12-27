@@ -6,12 +6,16 @@ use App\Models\Concerns\GuardsDeletion;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Showtime extends Model
 {
     use GuardsDeletion;
 
     protected $guarded = ['id'];
+
+    /** Tiket masih dijual sampai sekian menit setelah film mulai. */
+    public const SALE_MINUTES_AFTER_START = 30;
 
     protected $casts = ['canceled_at' => 'datetime'];
 
@@ -28,6 +32,11 @@ class Showtime extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function tickets(): HasManyThrough
+    {
+        return $this->hasManyThrough(Ticket::class, Booking::class);
+    }
+
     /** Jadwal yang dibatalkan tetap disimpan, karena riwayat pembelinya masih menunjuk ke sana. */
     public function scopeActive(Builder $query): void
     {
@@ -37,11 +46,13 @@ class Showtime extends Model
     /** Masih bisa dibeli, tanpa memeriksa sisa kursinya. */
     public function scopeOnSale(Builder $query): void
     {
+        $earliest = now()->subMinutes(self::SALE_MINUTES_AFTER_START);
+
         $query->active()->where(fn (Builder $query) => $query
-            ->where('show_date', '>', now()->toDateString())
+            ->where('show_date', '>', $earliest->toDateString())
             ->orWhere(fn (Builder $query) => $query
-                ->where('show_date', now()->toDateString())
-                ->where('end_time', '>', now()->toTimeString())));
+                ->where('show_date', $earliest->toDateString())
+                ->where('start_time', '>=', $earliest->toTimeString())));
     }
 
     /** Jadwal lain di studio dan hari yang sama yang jamnya bertabrakan. Mulai tepat saat yang lain selesai tidak dihitung. */
@@ -56,6 +67,16 @@ class Showtime extends Model
     public function startsAt(): CarbonImmutable
     {
         return CarbonImmutable::parse(substr($this->show_date, 0, 10).' '.$this->start_time);
+    }
+
+    /** Alasan tiketnya tidak bisa dibeli, atau null bila masih dijual. Sama dengan onSale(). */
+    public function saleProblem(): ?string
+    {
+        return match (true) {
+            $this->canceled_at !== null => 'Jadwal ini sudah dibatalkan. Silakan pilih jadwal lain.',
+            $this->startsAt()->addMinutes(self::SALE_MINUTES_AFTER_START)->isPast() => 'Tiket jadwal ini sudah tidak dijual. Penjualannya ditutup '.self::SALE_MINUTES_AFTER_START.' menit setelah film mulai.',
+            default => null,
+        };
     }
 
     public function hasEnded(): bool

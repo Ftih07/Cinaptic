@@ -1,4 +1,5 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Movie } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 
@@ -9,7 +10,7 @@ interface Props {
 export default function Favorites({ movies }: Props) {
     return (
         <MainLayout>
-            <Head title="My Favorites | Cinaptic" />
+            <Head title="My Favorites" />
 
             <div className="mx-auto max-w-7xl px-4 pt-12 pb-20 lg:px-8">
                 {/* Header Section */}
@@ -27,7 +28,12 @@ export default function Favorites({ movies }: Props) {
                         {movies.map((movie) => (
                             <Link key={movie.id} href={route('movies.show', movie.slug)} className="group relative block">
                                 <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-gray-200 transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl dark:bg-zinc-800">
-                                    <img src={`/storage/${movie.poster}`} alt={movie.title} className="absolute inset-0 h-full w-full object-cover" />
+                                    <img
+                                        src={storageUrl(movie.poster)}
+                                        onError={showNoImage}
+                                        alt={movie.title}
+                                        className="absolute inset-0 h-full w-full object-cover"
+                                    />
 
                                     {/* Overlay on Hover */}
                                     <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/95 via-black/40 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">

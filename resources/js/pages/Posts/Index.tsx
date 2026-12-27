@@ -1,4 +1,5 @@
 import MainLayout from '@/layouts/MainLayout';
+import { showNoImage, storageUrl } from '@/lib/display';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -64,28 +65,14 @@ export default function Index({ posts, filters: initialFilters }: Props) {
         applyFilters(type);
     };
 
-    const pageTitle = "News & Promos";
-    const pageDesc = "Stay updated with the latest movie reviews, insights, and exclusive ticket deals dari Cinaptic. Temukan promo tiket bioskop terupdate di sini!";
-    const heroImageUrl = "https://images.unsplash.com/photo-1513106580091-1d82408b8cd6?q=80&w=2070&auto=format&fit=crop";
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const pageTitle = 'News & Promos';
+    const pageDesc =
+        'Stay updated with the latest movie reviews, insights, and exclusive ticket deals dari Cinaptic. Temukan promo tiket bioskop terupdate di sini!';
 
     return (
         <MainLayout>
-            <Head>
+            <Head title={pageTitle}>
                 <meta name="description" content={pageDesc} head-key="description" />
-
-                {/* Open Graph (Facebook, WhatsApp) */}
-                <meta property="og:title" content={`${pageTitle} | Cinaptic`} head-key="og:title" />
-                <meta property="og:description" content={pageDesc} head-key="og:description" />
-                <meta property="og:image" content={heroImageUrl} head-key="og:image" />
-                <meta property="og:url" content={currentUrl} head-key="og:url" />
-                <meta property="og:type" content="website" head-key="og:type" />
-
-                {/* Twitter Card */}
-                <meta name="twitter:card" content="summary_large_image" head-key="twitter:card" />
-                <meta name="twitter:title" content={`${pageTitle} | Cinaptic`} head-key="twitter:title" />
-                <meta name="twitter:description" content={pageDesc} head-key="twitter:description" />
-                <meta name="twitter:image" content={heroImageUrl} head-key="twitter:image" />
             </Head>
 
             {/* Generic CTA Hero Section */}
@@ -184,11 +171,8 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                             {/* Desain Card disamakan dengan Home.tsx */}
                             <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                 <img
-                                    src={
-                                        post.thumbnail
-                                            ? `/storage/${post.thumbnail}`
-                                            : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop'
-                                    }
+                                    src={storageUrl(post.thumbnail)}
+                                    onError={showNoImage}
                                     alt={post.title}
                                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                 />

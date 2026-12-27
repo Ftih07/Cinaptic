@@ -19,7 +19,7 @@ class ProductsTable
                     ->label('Foto')
                     ->disk('public') // <--- INI KUNCI BIAR GAMBAR MUNCUL
                     ->circular() // Dibikin bulat biar estetik
-                    ->defaultImageUrl(url('/images/placeholder-snack.png')),
+                    ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('name')
                     ->label('Nama Produk')
