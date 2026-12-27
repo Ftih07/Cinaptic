@@ -101,7 +101,7 @@ test('pratinjau memberi tahu poin yang sedang tertahan', function () {
 test('poin kembali bisa dipakai setelah pesanannya gagal atau kedaluwarsa', function (Closure $release) {
     $release(orderWithPoints('A1'));
 
-    expect(orderWithPoints('A2')->points_used)->toBe(30);
+    expect(orderWithPoints('A10')->points_used)->toBe(30);
 })->with([
     'gagal' => [fn (Booking $booking) => $booking->update(['status' => 'failed'])],
     'kedaluwarsa' => [fn () => test()->travel(20)->minutes()],
@@ -117,7 +117,7 @@ test('saldo poin tidak pernah minus walaupun pembayaran datang setelah poinnya t
     Log::spy();
     $late = orderWithPoints('A1');
     $this->travel(20)->minutes();
-    settle(orderWithPoints('A2'));
+    settle(orderWithPoints('A10'));
 
     settle($late);
 
@@ -172,7 +172,7 @@ test('kuota promo kembali setelah pesanannya kedaluwarsa', function () {
     order('A1')->assertOk();
     $this->travel(20)->minutes();
 
-    order('A2')->assertOk();
+    order('A10')->assertOk();
 
     expect(Booking::latest('id')->first()->promo_id)->toBe($promo->id);
 });
@@ -180,12 +180,12 @@ test('kuota promo kembali setelah pesanannya kedaluwarsa', function () {
 test('kode promo yang kuotanya tertahan ditolak dan tidak ditawarkan', function () {
     limitedPromo(['code' => 'SATU']);
     order('A1', ['promo_code' => 'SATU'])->assertOk();
-    $offered = fn (int $count) => $this->get(route('booking.snacks', ['showtime' => $this->showtime, 'seats' => ['A2']]))
+    $offered = fn (int $count) => $this->get(route('booking.snacks', ['showtime' => $this->showtime, 'seats' => ['A10']]))
         ->assertInertia(fn (Assert $page) => $page->has('activePromos', $count));
 
     $offered(0);
     foreach (['booking.calculate', 'booking.checkout'] as $route) {
-        order('A2', ['promo_code' => 'SATU'], route: $route)->assertUnprocessable()
+        order('A10', ['promo_code' => 'SATU'], route: $route)->assertUnprocessable()
             ->assertJsonPath('message', 'Kuota promo SATU sedang habis. Coba lagi beberapa saat lagi.');
     }
     expect(Booking::count())->toBe(1);

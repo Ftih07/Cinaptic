@@ -82,6 +82,61 @@ class SeatService
     }
 
     /**
+     * Alasan pilihan ini ditolak bila menyisakan satu kursi kosong yang terjepit, karena kursi seperti itu
+     * sulit terjual. Lorong dan tepi baris dihitung sebagai batas.
+     *
+     * Celah yang pasti bersisa satu (misalnya dua kursi untuk satu orang) tetap boleh dibeli.
+     *
+     * @param  array<int, mixed>  $seats
+     */
+    public function gapProblem(Showtime $showtime, array $seats): ?string
+    {
+        $taken = $this->taken($showtime)->all();
+        $stranded = [];
+
+        foreach ($showtime->studio->seatRows() as $row) {
+            $gap = [];
+
+            // null di akhir menutup celah terakhir di baris ini
+            foreach ([...$row, null] as $seat) {
+                if ($seat !== null && ! in_array($seat, $taken, true)) {
+                    $gap[] = $seat;
+
+                    continue;
+                }
+
+                $stranded = [...$stranded, ...$this->strandedIn($gap, $seats)];
+                $gap = [];
+            }
+        }
+
+        return $stranded === [] ? null
+            : 'Kursi '.implode(', ', $stranded).' akan tersisa sendirian. Geser pilihan Anda supaya tidak ada satu kursi kosong yang terjepit.';
+    }
+
+    /**
+     * @param  array<int, string>  $gap  Kursi kosong yang bersebelahan
+     * @param  array<int, mixed>  $seats
+     * @return array<int, string>
+     */
+    private function strandedIn(array $gap, array $seats): array
+    {
+        $free = array_diff($gap, $seats);
+
+        // Tidak ada yang dipilih di celah ini, atau sisanya pasti satu di mana pun pembeli duduk
+        if (count($free) === count($gap) || count($free) === 1) {
+            return [];
+        }
+
+        // array_diff mempertahankan posisi aslinya, jadi tetangganya bisa diperiksa langsung
+        return array_values(array_filter(
+            $free,
+            fn (int $position) => ! isset($free[$position - 1]) && ! isset($free[$position + 1]),
+            ARRAY_FILTER_USE_KEY,
+        ));
+    }
+
+    /**
      * Kursi yang sudah dipesan untuk jadwal mendatang di studio ini, tetapi tidak ada di denah barunya.
      *
      * @param  array<int, string|null>  $codes  Kode kursi di denah baru
@@ -161,6 +216,11 @@ class SeatService
                 throw new HttpResponseException(response()->json([
                     'message' => 'Kursi '.$taken->unique()->join(', ').' sudah dipesan. Silakan pilih kursi lain.',
                 ], 409));
+            }
+
+            // 409 mengembalikan pembeli ke denah kursi, sama seperti kursi yang sudah dipesan
+            if ($problem = $this->gapProblem($showtime, $seats)) {
+                throw new HttpResponseException(response()->json(['message' => $problem], 409));
             }
 
             $unpaid = Ticket::whereHas('booking', fn ($query) => $query->where('user_id', $userId)->where('status', 'pending'))->count();

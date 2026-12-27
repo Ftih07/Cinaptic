@@ -305,7 +305,7 @@ test('daftar booking di panel menandai yang kedaluwarsa, dan tombol lunas tetap 
     payCheckout(['A1'])->assertOk();
     $stale = newestBooking();
     $this->travel(20)->minutes();
-    payCheckout(['A2'])->assertOk();
+    payCheckout(['A10'])->assertOk();
     $this->actingAs(User::factory()->create(['role' => 'admin']));
 
     Livewire::test(ListBookings::class)

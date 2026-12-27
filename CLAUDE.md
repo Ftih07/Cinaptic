@@ -65,7 +65,7 @@ Situs penonton memakai React dan Inertia. Panel `/admin` memakai Filament; janga
 ```bash
 composer dev                  # server, antrean, dan Vite
 php artisan config:clear      # WAJIB sebelum test, lihat Jebakan
-php artisan test              # 1240 test, sekitar 1,5 menit
+php artisan test              # 1257 test, sekitar 1,5 menit
 php artisan test --filter=NamaTest
 npm run build
 vendor/bin/pint --test        # cek gaya PHP
@@ -120,6 +120,7 @@ npx tsc --noEmit
 - `pending` selalu menahan kursi. Kursinya baru lepas setelah `expireStale()` mengubahnya menjadi `expired`. Tidak ada cron: metode itu dipanggil sebelum denah, checkout, riwayat, dan daftar booking di panel dibaca.
 - Pembeli punya 15 menit untuk membayar (dikirim ke Midtrans), lalu kursinya ditahan 5 menit lagi untuk notifikasi yang terlambat.
 - Satu transaksi maksimal 10 kursi, dan satu akun maksimal menahan 20 kursi yang belum dibayar.
+- Pilihan yang menyisakan satu kursi kosong terjepit ditolak oleh `SeatService::gapProblem()`, di halaman makanan dan di `reserve()`. Celah yang pasti bersisa satu tetap boleh dibeli. Test yang memesan kursi harus memilih dari tepi baris, misalnya `A1` atau `A10`.
 
 **Jadwal bentrok** ditolak oleh formulir jadwal di panel lewat `Showtime::overlapping()`. `Showtime::create()` langsung tidak memeriksanya. Pakai `whereTime`, karena SQLite menyimpan jam kiriman formulir tanpa detik.
 

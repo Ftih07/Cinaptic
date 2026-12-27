@@ -41,7 +41,7 @@ class BookingController extends Controller
     }
 
     // 2. Nampilin UI Milih Snack
-    public function snackSelection(Request $request, Showtime $showtime, BookingPaymentService $bookingPayment, PromoService $promoService)
+    public function snackSelection(Request $request, Showtime $showtime, BookingPaymentService $bookingPayment, PromoService $promoService, SeatService $seatService)
     {
         $promoService->expirePoints($request->user());
 
@@ -59,6 +59,11 @@ class BookingController extends Controller
         // Poin dan kuota promo dari pesanan yang ditinggalkan dilepas dulu
         $bookingPayment->expireStale();
         $showtime->load(['movie', 'studio']);
+
+        if ($problem = $seatService->gapProblem($showtime, (array) $selectedSeats)) {
+            return redirect()->route('booking.show', $showtime->id)->with('error', $problem);
+        }
+
         $categories = ProductCategory::with('products')->get();
 
         // (NEW) Ambil daftar promo yang lagi aktif buat ditampilin di modal
