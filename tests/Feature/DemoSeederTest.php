@@ -75,11 +75,11 @@ test('demo seeder has more than one studio type to filter by', function () {
     expect(Studio::orderBy('id')->pluck('type')->all())->toBe(['Reguler', 'Reguler', 'Premiere']);
 });
 
-test('demo seeder uses seat layouts without changing the capacity', function () {
+test('demo seeder gives every studio its own seat layout', function () {
     seedDemo();
 
-    expect(Studio::orderBy('id')->pluck('capacity')->all())->toBe([60, 40, 20])
-        ->and(Studio::whereNotNull('seat_layout_id')->pluck('name')->all())->toBe(['Studio 1', 'Studio 3 Premiere']);
+    expect(Studio::orderBy('id')->pluck('capacity')->all())->toBe([89, 59, 26])
+        ->and(Studio::distinct()->count('seat_layout_id'))->toBe(3);
 });
 
 test('demo seeder leaves quiet slots for the agent and spreads sales over several days', function () {

@@ -122,6 +122,7 @@ Butir 1-31, 40, 41, dan 43, uji *hosting*, dan *deploy* pertama selesai pada 25 
 - [x] 57. (tambahan) Tampilkan promo otomatis, termasuk dari Asisten, di beranda, halaman film, dan halaman kursi; tambah kartu jadwal sepi di dasbor dan contoh instruksi yang bisa diklik di halaman Asisten
 - [x] 58. (tambahan) Tutup penjualan tiket 30 menit setelah film mulai, tampilkan pesan galat, perbaiki total Rp0, pratinjau tautan, dan judul tab, perbesar QR tiket, sediakan gambar pengganti sendiri, saring daftar jadwal di panel, tolak SVG, dan bereskan galat TypeScript (Internal B-06, B-14, sebagian B-16, B-17, dan S-20)
 - [x] 59. (tambahan) Tolak pilihan kursi yang menyisakan satu kursi kosong terjepit, karena kursi seperti itu sulit terjual
+- [x] 60. (tambahan) Beri setiap studio demo denah yang berbeda dengan lorong, dan dudukkan rombongan fiktif berdampingan. Situs yang sudah berjalan ikut diperbarui oleh `cinaptic:demo-daily`
 
 ### Sabtu 2 Januari
 

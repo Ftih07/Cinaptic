@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingProduct;
 use App\Models\Movie;
 use App\Models\Product;
+use App\Models\SeatLayout;
 use App\Models\Showtime;
 use App\Models\Studio;
 use App\Models\Ticket;
@@ -21,6 +22,7 @@ use Illuminate\Support\Str;
  * Target kursi setiap jadwal selalu sama bila dihitung ulang dan hanya naik mendekati hari tayang,
  * jadi refresh() aman dijalankan berkali-kali dan bisa mengejar hari yang terlewat.
  * Tidak ada yang dihapus, dan booking di luar pelanggan sintetis tidak diubah.
+ * Studio demo yang masih kotak polos diberi denah bervariasi sekali; pilihan admin tidak ditimpa.
  */
 class DemoSales
 {
@@ -46,6 +48,36 @@ class DemoSales
         'robo-dan-rara' => 0.85,
         'galaksi-ketujuh' => 0.75,
         'tawa-di-kampung-durian' => 1.05,
+    ];
+
+    /**
+     * Denah setiap studio demo dari baris terdekat layar, beserta kapasitas kotak polos yang digantikannya.
+     * Baris yang sudah ada di kotak polos harus tetap punya 10 kursi atau lebih, supaya kursi yang sudah terjual tidak hilang.
+     */
+    private const LAYOUTS = [
+        'Studio 1' => [60, 'Dua Lorong 89 Kursi', [
+            '011011111110110',
+            '111011111110111',
+            '111011111110111',
+            '111011111110111',
+            '111011111110111',
+            '111001111100111',
+            '111111111111111',
+        ]],
+        'Studio 2' => [40, 'Lorong Samping 59 Kursi', [
+            '0111011111110',
+            '1111011111111',
+            '1111011111111',
+            '1111011111111',
+            '1111111111111',
+        ]],
+        'Studio 3 Premiere' => [20, 'Berpasangan 26 Kursi', [
+            '11011011011011',
+            '00000000000000',
+            '11011011011011',
+            '00000000000000',
+            '00011011011000',
+        ]],
     ];
 
     private const MINUTES_PER_DAY = 24 * 60;
@@ -79,6 +111,11 @@ class DemoSales
     {
         $this->loadDemoData();
         $spreadMinutes ??= $this->minutesSinceLastSale();
+
+        if ($this->applyLayouts()) {
+            // Kursi tambahannya terjual sekaligus, jadi waktu belinya disebar supaya tidak menumpuk di satu hari
+            $spreadMinutes = max($spreadMinutes, 7 * self::MINUTES_PER_DAY);
+        }
 
         $created = $this->fillSchedule();
         $showtimes = $this->showtimes();
@@ -146,6 +183,102 @@ class DemoSales
         return $booking;
     }
 
+    /** @return bool Ada studio yang baru saja mendapat denah */
+    private function applyLayouts(): bool
+    {
+        $applied = false;
+
+        foreach ($this->studios() as $studio) {
+            [$plainCapacity, $name, $map] = self::LAYOUTS[$studio->name];
+
+            if ($studio->seat_layout_id !== null || $studio->capacity !== $plainCapacity
+                || $this->seats->heldOutside($studio, array_merge(...SeatLayout::label($map)))->isNotEmpty()) {
+                continue;
+            }
+
+            $studio->update(['seat_layout_id' => SeatLayout::firstOrCreate(['name' => $name], ['map' => $map])->id]);
+            $studio->showtimes()->active()->whereDate('show_date', '>=', CarbonImmutable::today()->toDateString())
+                ->get()->reject($this->hasStarted(...))
+                ->each(fn (Showtime $showtime) => $this->reseat($showtime->setRelation('studio', $studio)));
+            $applied = true;
+        }
+
+        return $applied;
+    }
+
+    /** Pindahkan rombongan pelanggan sintetis supaya duduk berdampingan di denah barunya; kursi pembeli lain tetap. */
+    private function reseat(Showtime $showtime): void
+    {
+        DB::transaction(function () use ($showtime) {
+            // Kunci yang sama dengan SeatService::reserve(), jadi harus menjadi kueri pertama
+            Showtime::whereKey($showtime->id)->lockForUpdate()->firstOrFail();
+
+            $groups = Ticket::whereHas('booking', fn ($query) => $query
+                ->where('showtime_id', $showtime->id)
+                ->whereIn('user_id', $this->customerIds)
+                ->whereIn('status', SeatService::HOLDING_STATUSES)
+            )->orderBy('id')->get()->groupBy('booking_id');
+            $rows = $showtime->studio->seatRows();
+            $taken = $this->seats->taken($showtime)->diff($groups->flatten()->pluck('seat_code'))->all();
+
+            foreach ($groups as $tickets) {
+                $seats = $this->pickSeats($rows, $taken, $tickets->count());
+                $tickets->values()->each(fn (Ticket $ticket, int $i) => $ticket->update(['seat_code' => $seats[$i]]));
+                $taken = [...$taken, ...$seats];
+            }
+        }, attempts: 3);
+    }
+
+    /**
+     * Pilih kursi seperti penonton pada umumnya: berdampingan, dekat tengah, agak ke belakang, dan sebisa
+     * mungkin tidak menyisakan satu kursi kosong yang terjepit.
+     *
+     * @param  array<int, array<int, string|null>>  $rows
+     * @param  array<int, string>  $taken
+     * @return array<int, string> Kosong bila studionya penuh
+     */
+    private function pickSeats(array $rows, array $taken, int $quantity): array
+    {
+        $best = [];
+        $bestScore = INF;
+
+        foreach ($rows as $rowIndex => $row) {
+            $gap = [];
+
+            // null di akhir menutup celah terakhir di baris ini
+            foreach ([...$row, null] as $column => $seat) {
+                if ($seat !== null && ! in_array($seat, $taken, true)) {
+                    $gap[] = $seat;
+
+                    continue;
+                }
+
+                for ($start = 0; $start <= count($gap) - $quantity; $start++) {
+                    $left = $column - count($gap) + $start;
+                    $singles = ($start === 1 ? 1 : 0) + (count($gap) - $quantity - $start === 1 ? 1 : 0);
+                    $score = abs($left + ($quantity - 1) / 2 - (count($row) - 1) / 2)
+                        + 1.5 * abs($rowIndex - 0.65 * (count($rows) - 1))
+                        + 20 * $singles + mt_rand(0, 40) / 10;
+
+                    if ($score < $bestScore) {
+                        [$best, $bestScore] = [array_slice($gap, $start, $quantity), $score];
+                    }
+                }
+
+                $gap = [];
+            }
+        }
+
+        if ($best !== [] || $quantity <= 1) {
+            return $best;
+        }
+
+        // Tidak ada celah yang cukup, jadi rombongannya dibagi dua
+        $first = $this->pickSeats($rows, $taken, intdiv($quantity + 1, 2));
+
+        return [...$first, ...$this->pickSeats($rows, [...$taken, ...$first], intdiv($quantity, 2))];
+    }
+
     /** Hanya mengisi studio yang belum punya jadwal sama sekali di hari itu, supaya perubahan admin tidak ditimpa. */
     private function fillSchedule(): int
     {
@@ -209,9 +342,9 @@ class DemoSales
             // Kunci yang sama dengan SeatService::reserve(), jadi harus menjadi kueri pertama
             Showtime::whereKey($showtime->id)->lockForUpdate()->firstOrFail();
 
-            $free = collect($showtime->studio->seatCodes())
-                ->diff($this->seats->taken($showtime))->shuffle()->all();
-            $missing = min(count($free), $this->targetSeats($showtime) - $this->syntheticSeats([$showtime->id])->count());
+            $rows = $showtime->studio->seatRows();
+            $taken = $this->seats->taken($showtime)->all();
+            $missing = min($showtime->studio->capacity - count($taken), $this->targetSeats($showtime) - $this->syntheticSeats([$showtime->id])->count());
             $sold = 0;
 
             while ($sold < $missing) {
@@ -220,15 +353,17 @@ class DemoSales
                 $snacks = $this->products->isNotEmpty() && mt_rand(1, 100) <= 40
                     ? [[$this->products->random(), mt_rand(1, 2)]]
                     : [];
+                $seats = $this->pickSeats($rows, $taken, $quantity);
 
                 $this->book(
                     $this->customerIds->random(),
                     $showtime,
-                    array_splice($free, 0, $quantity),
+                    $seats,
                     $snacks,
                     $this->purchaseTime($showtime, $spreadMinutes),
                     mt_rand(1, 100) <= 6 ? 'failed' : 'paid',
                 );
+                $taken = [...$taken, ...$seats];
                 $sold += $quantity;
             }
 

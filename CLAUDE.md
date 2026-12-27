@@ -31,7 +31,7 @@ Versi dari berkas lock:
 | `app/Services/PromoService.php` | Hitung promo dan poin, termasuk yang ditahan pesanan belum dibayar; mutasi poin. `fillPromos()` mengisi harga promo untuk satu tiket di setiap jadwal, dipakai beranda, halaman film, dan halaman kursi |
 | `app/Services/MidtransConfig.php` | Kunci dan mode Midtrans untuk server, serta kunci klien dan URL Snap untuk browser |
 | `app/Services/SeatService.php` | Denah kursi, kursi terisi, sisa kursi per jadwal, dan `reserve()` untuk menyimpan booking beserta tiketnya |
-| `app/Services/DemoSales.php` | Pola jadwal dan penjualan fiktif, dipakai `DemoSeeder` dan `cinaptic:demo-daily` |
+| `app/Services/DemoSales.php` | Pola jadwal, denah studio, dan penjualan fiktif, dipakai `DemoSeeder` dan `cinaptic:demo-daily` |
 | `app/Services/BookingPaymentService.php` | Satu-satunya tempat status pembayaran tiket berubah: hasil dari Midtrans, tombol lunas di panel, booking yang kedaluwarsa, dan pesanan di jadwal yang dibatalkan. Juga yang mengabari pembeli saat booking menjadi lunas atau batal |
 | `app/Services/ShowtimeService.php` | Mengubah dan membatalkan jadwal di panel, lalu mengabari pembeli yang sudah lunas |
 | `app/Mail/` | `TicketPaid` (e-tiket dengan QR berisi `booking_code`, juga saat jadwalnya diubah) dan `BookingCanceled`. Dikirim lewat `app/Services/BuyerMail.php`; tampilannya di `resources/views/mail/` |
@@ -65,7 +65,7 @@ Situs penonton memakai React dan Inertia. Panel `/admin` memakai Filament; janga
 ```bash
 composer dev                  # server, antrean, dan Vite
 php artisan config:clear      # WAJIB sebelum test, lihat Jebakan
-php artisan test              # 1257 test, sekitar 1,5 menit
+php artisan test              # 1263 test, sekitar 1,5 menit
 php artisan test --filter=NamaTest
 npm run build
 vendor/bin/pint --test        # cek gaya PHP
@@ -158,7 +158,7 @@ npx tsc --noEmit
 - `PostSeeder` dan `PostFactory` memakai judul film komersial. Jangan dipakai untuk demo.
 - Situs berjalan di *shared hosting* tanpa Composer dan Node, dan fungsi PHP `symlink` serta `exec` dimatikan. `storage:link` gagal di sana; pakai `ln -s`. Jangan membuat kode yang bergantung pada fungsi itu.
 - Yang lewat antrean hanya job `RunAgent` (270 detik) dan email di `app/Mail/`. E-tiket sengaja tidak dikirim dari event model `Booking`, karena penjualan demo juga lunas lewat model; di produksi alamat berakhiran `.test` dilewati. QR-nya memakai `chillerlan/php-qrcode` bawaan Filament dan ekstensi `gd`; tanpa `gd`, email hanya memuat kode booking. Jadwal Laravel (`schedule:run`) belum dipakai; `cinaptic:demo-daily` dipanggil langsung oleh cron server. `retry_after` antrean harus tetap lebih lama dari batas waktu job (`RunAgentTest`). Tanpa worker, run tetap `queued` lalu ditandai gagal setelah 6 menit saat halaman Asisten dibuka.
-- `DemoSeeder` mengisi 28 hari ke belakang sampai 14 hari ke depan, dihitung dari hari dijalankan. `cinaptic:demo-daily` melanjutkannya dan menolak basis data tanpa pelanggan, film, dan studio demo. Pembeli fiktifnya sengaja tidak memakai promo dan tidak bertambah karena promo, supaya halaman Asisten tidak menampilkan dampak karangan. Target kursinya harus tetap bila dihitung ulang dan tidak boleh turun saat hari tayang mendekat; selain itu penjualannya bertambah setiap kali dijalankan.
+- `DemoSeeder` mengisi 28 hari ke belakang sampai 14 hari ke depan, dihitung dari hari dijalankan. `cinaptic:demo-daily` melanjutkannya dan menolak basis data tanpa pelanggan, film, dan studio demo. Pembeli fiktifnya sengaja tidak memakai promo dan tidak bertambah karena promo, supaya halaman Asisten tidak menampilkan dampak karangan. Studio demo yang masih kotak polos (60, 40, atau 20 kursi) diberi denah bervariasi sekali dari `DemoSales::LAYOUTS`, dan rombongan fiktif di jadwal mendatang duduk berdampingan. Target kursinya harus tetap bila dihitung ulang dan tidak boleh turun saat hari tayang mendekat; selain itu penjualannya bertambah setiap kali dijalankan.
 
 ## Aturan kerja
 

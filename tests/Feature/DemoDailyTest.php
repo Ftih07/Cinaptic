@@ -3,6 +3,7 @@
 use App\Models\Booking;
 use App\Models\Movie;
 use App\Models\PointTransaction;
+use App\Models\SeatLayout;
 use App\Models\Showtime;
 use App\Models\Studio;
 use App\Models\Ticket;
@@ -131,10 +132,7 @@ test('bookings and tickets of real visitors are never touched', function () {
     seedDemo();
     $visitor = User::factory()->create();
     $show = Showtime::whereDate('show_date', '2026-12-26')->where('start_time', '20:15:00')->with('studio')->first();
-    $free = array_values(array_diff(
-        SeatService::codes($show->studio->capacity),
-        app(SeatService::class)->taken($show)->all(),
-    ));
+    $free = array_values(array_diff($show->studio->seatCodes(), app(SeatService::class)->taken($show)->all()));
     $make = function (string $code, string $status, string $seat) use ($visitor, $show) {
         $booking = Booking::create(['user_id' => $visitor->id, 'showtime_id' => $show->id, 'booking_code' => $code,
             'subtotal_amount' => 45000, 'total_amount' => 45000, 'status' => $status]);
@@ -240,3 +238,121 @@ test('two daily commands cannot run at the same time', function () {
     $lock->release();
     $this->artisan('cinaptic:demo-daily')->assertSuccessful();
 });
+
+// ---------- Denah bervariasi ----------
+
+/** Situs demo diisi sebelum studionya punya denah: kotak polos 60, 40, dan 20 kursi. */
+function plainStudios(): void
+{
+    Studio::query()->toBase()->update(['seat_layout_id' => null]);
+    foreach (['Studio 1' => 60, 'Studio 2' => 40, 'Studio 3 Premiere' => 20] as $name => $capacity) {
+        Studio::where('name', $name)->toBase()->update(['capacity' => $capacity]);
+    }
+    SeatLayout::query()->toBase()->delete();
+    // Tiket di luar kotak polos belum mungkin ada
+    foreach (Studio::all() as $studio) {
+        Ticket::whereNotIn('seat_code', $studio->seatCodes())
+            ->whereHas('booking.showtime', fn ($query) => $query->where('studio_id', $studio->id))->toBase()->delete();
+    }
+}
+
+test('plain demo studios get their own layout once, and every sold seat still exists', function () {
+    seedDemo();
+    plainStudios();
+    $before = Ticket::count();
+
+    $this->artisan('cinaptic:demo-daily')->assertSuccessful();
+
+    $studios = Studio::with('seatLayout')->orderBy('id')->get();
+    expect($studios->pluck('capacity')->all())->toBe([89, 59, 26])
+        ->and($studios->pluck('seatLayout.name')->unique())->toHaveCount(3)
+        ->and(Ticket::count())->toBeGreaterThan($before);
+    foreach ($studios as $studio) {
+        expect(app(SeatService::class)->heldOutside($studio, $studio->seatCodes()))->toBeEmpty();
+    }
+    expect(app(SeatService::class)->taken(Showtime::whereDate('show_date', '2026-12-26')->where('start_time', '20:15:00')->first())->duplicates())->toBeEmpty();
+
+    $counts = demoDailyCounts();
+    $this->artisan('cinaptic:demo-daily')->assertSuccessful();
+    expect(demoDailyCounts())->toBe($counts)->and(SeatLayout::count())->toBe(3);
+});
+
+test('the layout never moves or hides the seat of a real visitor', function () {
+    seedDemo();
+    plainStudios();
+    $show = Showtime::whereDate('show_date', '2026-12-30')->where('start_time', '20:15:00')
+        ->whereRelation('studio', 'name', 'Studio 1')->with('studio')->first();
+    $seat = collect($show->studio->seatCodes())->diff(app(SeatService::class)->taken($show))->last();
+    $booking = Booking::create(['user_id' => User::factory()->create()->id, 'showtime_id' => $show->id, 'booking_code' => 'UJI-DENAH',
+        'subtotal_amount' => 45000, 'total_amount' => 45000, 'status' => 'pending']);
+    $booking->tickets()->create(['seat_code' => $seat, 'ticket_code' => 'TKT-UJI-DENAH']);
+
+    $this->artisan('cinaptic:demo-daily')->assertSuccessful();
+
+    expect($booking->tickets()->sole()->seat_code)->toBe($seat)
+        ->and($show->studio->fresh()->seatCodes())->toContain($seat)
+        ->and(app(SeatService::class)->taken($show)->duplicates())->toBeEmpty();
+});
+
+test('a layout or capacity chosen by the admin is kept', function () {
+    seedDemo();
+    plainStudios();
+    $own = SeatLayout::create(['name' => 'Buatan admin', 'map' => array_fill(0, 6, '1111111111')]);
+    Studio::where('name', 'Studio 1')->first()->update(['seat_layout_id' => $own->id]);
+    Studio::where('name', 'Studio 2')->first()->update(['capacity' => 45]);
+
+    $this->artisan('cinaptic:demo-daily')->assertSuccessful();
+
+    expect(Studio::where('name', 'Studio 1')->value('seat_layout_id'))->toBe($own->id)
+        ->and(Studio::where('name', 'Studio 2')->first()->only(['seat_layout_id', 'capacity']))->toBe(['seat_layout_id' => null, 'capacity' => 45])
+        ->and((int) Studio::where('name', 'Studio 3 Premiere')->value('capacity'))->toBe(26);
+});
+
+test('a layout that would hide a sold seat is not applied', function () {
+    seedDemo();
+    plainStudios();
+    $show = Showtime::whereDate('show_date', '2026-12-30')->whereRelation('studio', 'name', 'Studio 1')->first();
+    $booking = Booking::create(['user_id' => User::factory()->create()->id, 'showtime_id' => $show->id, 'booking_code' => 'UJI-LUAR',
+        'subtotal_amount' => 45000, 'total_amount' => 45000, 'status' => 'pending']);
+    $booking->tickets()->create(['seat_code' => 'Z9', 'ticket_code' => 'TKT-UJI-LUAR']);
+
+    $this->artisan('cinaptic:demo-daily')->assertSuccessful();
+
+    expect((int) Studio::where('name', 'Studio 1')->value('capacity'))->toBe(60)
+        ->and((int) Studio::where('name', 'Studio 2')->value('capacity'))->toBe(59);
+});
+
+test('synthetic groups sit side by side and rarely leave a single empty seat', function (bool $upgrade) {
+    seedDemo();
+    if ($upgrade) {
+        plainStudios();
+        // Kursi acak seperti di situs sebelum pembaruan ini
+        foreach (Showtime::whereDate('show_date', '>', '2026-12-25')->with('studio')->get() as $show) {
+            $tickets = Ticket::whereHas('booking', fn ($query) => $query->where('showtime_id', $show->id))->get();
+            $seats = collect($show->studio->seatCodes())->shuffle()->all();
+            $tickets->each(fn ($ticket, $i) => $ticket->update(['seat_code' => $seats[$i]]));
+        }
+    }
+    $this->artisan('cinaptic:demo-daily')->assertSuccessful();
+
+    $shows = Showtime::whereDate('show_date', '>', '2026-12-25')->whereRelation('studio', 'name', 'Studio 1')
+        ->with(['studio', 'bookings' => fn ($query) => $query->where('status', 'paid')->whereHas('user', fn ($user) => $user->where('email', 'like', 'pelanggan%')), 'bookings.tickets'])->get();
+    $pairs = $shows->flatMap->bookings->filter(fn ($booking) => $booking->tickets->count() === 2);
+    $together = $pairs->filter(function ($booking) {
+        [$a, $b] = $booking->tickets->pluck('seat_code')->sort(SORT_NATURAL)->values()->all();
+
+        return $a[0] === $b[0] && abs((int) substr($a, 1) - (int) substr($b, 1)) === 1;
+    });
+    $service = app(SeatService::class);
+    $single = $shows->sum(function ($show) use ($service) {
+        $taken = $service->taken($show)->all();
+
+        return collect($show->studio->seatRows())->sum(fn ($row) => collect($row)->filter(fn ($seat, $i) => $seat !== null && ! in_array($seat, $taken, true)
+            && (($row[$i - 1] ?? null) === null || in_array($row[$i - 1], $taken, true))
+            && (($row[$i + 1] ?? null) === null || in_array($row[$i + 1], $taken, true)))->count());
+    });
+
+    expect($pairs->count())->toBeGreaterThan(50)
+        ->and($together->count() / $pairs->count())->toBeGreaterThan(0.95)
+        ->and($single / $shows->count())->toBeLessThan(1.0);
+})->with(['data baru' => false, 'situs yang sudah berjalan' => true]);

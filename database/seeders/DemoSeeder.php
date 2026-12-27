@@ -9,7 +9,6 @@ use App\Models\PostComment;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Promo;
-use App\Models\SeatLayout;
 use App\Models\Showtime;
 use App\Models\Studio;
 use App\Models\User;
@@ -154,13 +153,10 @@ class DemoSeeder extends Seeder
     /** Nama studio dan slug film dirujuk DemoSales. */
     private function studios(): void
     {
-        // Kode kursinya sama dengan denah bawaan, hanya ditambah lorong
-        $aisle = SeatLayout::create(['name' => 'Lorong Tengah 60 Kursi', 'map' => array_fill(0, 6, '11111011111')]);
-        $pairs = SeatLayout::create(['name' => 'Berpasangan 20 Kursi', 'map' => ['11011011011011', '00000000000000', '11011011011011']]);
-
-        Studio::create(['name' => 'Studio 1', 'seat_layout_id' => $aisle->id]);
+        // Denahnya dipasang DemoSales::refresh(), yang juga dipakai situs demo yang sudah berjalan
+        Studio::create(['name' => 'Studio 1', 'capacity' => 60]);
         Studio::create(['name' => 'Studio 2', 'capacity' => 40]);
-        Studio::create(['name' => 'Studio 3 Premiere', 'type' => 'Premiere', 'seat_layout_id' => $pairs->id]);
+        Studio::create(['name' => 'Studio 3 Premiere', 'type' => 'Premiere', 'capacity' => 20]);
     }
 
     private function products(): array
@@ -282,8 +278,8 @@ class DemoSeeder extends Seeder
             'content' => '<p>Pilih minimal 3 kursi dalam satu transaksi. Potongan <strong>Rp15.000</strong> langsung terpasang tanpa perlu kode.</p>',
             'status' => 'published', 'is_featured' => false, 'published_at' => now()->subDays(2)]);
         $make(['type' => 'article', 'title' => 'Tips Memilih Kursi di Studio 3 Premiere', 'movie_id' => null,
-            'excerpt' => 'Studio 3 hanya punya 20 kursi. Ini cara memilih kursi yang paling nyaman.',
-            'content' => '<p>Studio 3 Premiere memiliki dua baris kursi (A dan B). Baris B bagian tengah memberi sudut pandang terbaik ke layar.</p>',
+            'excerpt' => 'Studio 3 hanya punya 26 kursi. Ini cara memilih kursi yang paling nyaman.',
+            'content' => '<p>Semua kursi di Studio 3 Premiere berpasangan. Baris B bagian tengah memberi sudut pandang terbaik ke layar, sedangkan baris C di belakang paling tenang karena hanya berisi 6 kursi.</p>',
             'status' => 'published', 'is_featured' => false, 'published_at' => now()->subDay()]);
         $make(['type' => 'article', 'title' => 'Draf Jadwal Spesial Akhir Pekan', 'movie_id' => null,
             'excerpt' => 'Draf internal, belum tampil untuk penonton.',
