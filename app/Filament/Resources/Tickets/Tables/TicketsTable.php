@@ -22,14 +22,12 @@ class TicketsTable
                     ->copyable()
                     ->copyMessage('Kode tiket disalin!'),
 
-                // Menembus relasi: Ticket -> Booking -> User (Ambil namanya)
                 TextColumn::make('booking.booking_code')
                     ->label('Ref. Booking')
                     ->searchable()
                     ->sortable()
-                    ->description(fn($record) => $record->booking->user->name ?? 'Unknown'), // Teks kecil nama user di bawah kode booking
+                    ->description(fn($record) => $record->booking->user->name ?? 'Unknown'),
 
-                // Menembus relasi: Ticket -> Booking -> Showtime -> Movie (Ambil judulnya)
                 TextColumn::make('booking.showtime.movie.title')
                     ->label('Film & Jadwal')
                     ->searchable()
@@ -42,14 +40,14 @@ class TicketsTable
                     ->sortable()
                     ->badge()
                     ->color('info')
-                    ->size('lg'), // Bikin badge kursinya agak gede biar gampang dibaca
+                    ->size('lg'),
 
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->color(fn(string $state): string => match ($state) {
-                        'valid' => 'success', // Hijau kalau masih bisa dipakai
-                        'used' => 'danger',   // Merah kalau udah dipakai
+                        'valid' => 'success',
+                        'used' => 'danger',
                         default => 'gray',
                     })
                     ->searchable(),
@@ -62,7 +60,7 @@ class TicketsTable
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                // Filter status bisa ditambahkan di sini nanti
+                //
             ])
             ->recordActions([
                 EditAction::make(),

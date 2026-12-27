@@ -13,20 +13,15 @@ class RedirectAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Cek kalau user udah login DAN rolenya adalah admin
-        // Sesuaikan 'role' dengan nama kolom di database kamu
         if ($request->user() && $request->user()->role === 'admin') {
-
-            // Kalau dia nge-request via Inertia/Ajax, kita kasih response error 403 (Forbidden)
+            // Inertia tidak bisa mengikuti pengalihan ke panel, karena panel bukan halaman Inertia
             if ($request->wantsJson() || $request->header('X-Inertia')) {
                 abort(403, 'Admin tidak diizinkan mengakses halaman ini.');
             }
 
-            // Kalau dia akses langsung via URL browser, lempar ke dashboard admin
             return redirect('/admin');
         }
 
-        // Kalau bukan admin (user biasa), biarin lewat
         return $next($request);
     }
 }

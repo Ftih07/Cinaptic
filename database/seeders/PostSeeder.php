@@ -19,9 +19,7 @@ class PostSeeder extends Seeder
         }
 
         $posts = [
-            // ==========================================
-            // VERSI ARTIKEL PANJANG (LONG READS)
-            // ==========================================
+            // Artikel panjang
             [
                 'type' => 'article',
                 'title' => 'Menyambut Aksi Gila Baba Yaga: Nonton John Wick 4 Rame-Rame, Setengah Harga!',
@@ -78,9 +76,7 @@ class PostSeeder extends Seeder
                 'meta_description' => 'Nikmati Diskon Sultan potongan langsung Rp 15.000 untuk kencan sambil nonton The Theory of Everything minimal Rp 150.000.',
             ],
 
-            // ==========================================
-            // VERSI PROMO SINGKAT (QUICK PROMOS)
-            // ==========================================
+            // Promo singkat
             [
                 'type' => 'promo',
                 'title' => 'Pusingnya Tenet Makin Seru di Hari Sabtu',
@@ -138,7 +134,6 @@ class PostSeeder extends Seeder
             ],
         ];
 
-        // Lakukan looping untuk insert ke database
         foreach ($posts as $post) {
             Post::create([
                 'author_id' => $author->id,
@@ -153,7 +148,6 @@ class PostSeeder extends Seeder
                 'read_time' => $post['read_time'],
                 'meta_title' => $post['meta_title'],
                 'meta_description' => $post['meta_description'],
-                // Ini akan mentrigger boot method dari modelmu, karena 'status' published tapi 'published_at' kosong
             ]);
         }
     }

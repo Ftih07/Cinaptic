@@ -44,8 +44,8 @@ class TicketForm
                             ->default('valid')
                             ->required()
                             ->native(false),
-                    ])->columns(2), // Dibagi 2 kolom (Kode tiket & kursi bersebelahan)
-                ])->columnSpan('md'), // Batasi lebar biar terpusat di tengah layar
+                    ])->columns(2),
+                ])->columnSpan('md'),
             ]);
     }
 }

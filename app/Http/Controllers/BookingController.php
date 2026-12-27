@@ -20,7 +20,6 @@ use App\Services\SnackOrderService;
 
 class BookingController extends Controller
 {
-    // 1. Nampilin UI Milih Kursi
     public function show(Showtime $showtime, SeatService $seatService, BookingPaymentService $bookingPayment, PromoService $promoService)
     {
         if ($problem = $showtime->saleProblem()) {
@@ -40,7 +39,6 @@ class BookingController extends Controller
         ]);
     }
 
-    // 2. Nampilin UI Milih Snack
     public function snackSelection(Request $request, Showtime $showtime, BookingPaymentService $bookingPayment, PromoService $promoService, SeatService $seatService)
     {
         $promoService->expirePoints($request->user());
@@ -66,9 +64,9 @@ class BookingController extends Controller
 
         $categories = ProductCategory::with('products')->get();
 
-        // (NEW) Ambil daftar promo yang lagi aktif buat ditampilin di modal
+        // Promo berkode yang ditawarkan di jendela pilihan promo
         $activePromos = \App\Models\Promo::available()
-            ->whereNotNull('code') // Cuma ambil promo yang butuh input kode
+            ->whereNotNull('code')
             ->get()
             // Kode yang pasti ditolak di jadwal ini tidak perlu ditawarkan
             ->filter(fn ($promo) => $promo->appliesToShowtime($showtime))
@@ -78,13 +76,13 @@ class BookingController extends Controller
             'showtime' => $showtime,
             'selectedSeats' => $selectedSeats,
             'categories' => $categories,
-            'activePromos' => $activePromos, // (NEW) Lempar ke frontend
+            'activePromos' => $activePromos,
             'maxSnackQuantity' => SnackOrderService::MAX_QUANTITY,
             ...MidtransConfig::pageProps(),
         ]);
     }
 
-    // (NEW) Method untuk preview kalkulasi harga real-time di frontend
+    // Pratinjau harga setiap kali snack, kode promo, atau poin berubah
     public function calculateCheckout(Request $request, Showtime $showtime, PromoService $promoService, SnackOrderService $snackOrder)
     {
         if ($problem = $showtime->saleProblem()) {
@@ -122,7 +120,6 @@ class BookingController extends Controller
         return response()->json($calcResult);
     }
 
-    // 3. Proses Checkout utama
     public function checkout(Request $request, Showtime $showtime, PromoService $promoService, SnackOrderService $snackOrder, SeatService $seatService, BookingPaymentService $bookingPayment)
     {
         if ($problem = $showtime->saleProblem()) {
@@ -138,7 +135,6 @@ class BookingController extends Controller
 
         $user = auth()->user();
 
-        // Hitung Total Harga
         $seatsTotal = count($request->seats) * $showtime->price;
         // Harga snack diambil dari basis data, bukan dari browser
         $snackLines = $snackOrder->resolve($request->snacks);
@@ -185,10 +181,9 @@ class BookingController extends Controller
             return $booking;
         });
 
-        // --- KONFIGURASI MIDTRANS ---
         MidtransConfig::apply();
 
-        // BYPASS JIKA TOTAL RP 0
+        // Tidak ada yang perlu dibayar, jadi tidak lewat Midtrans
         if ($booking->total_amount <= 0) {
             // Poin dan kuota promo dipotong oleh event 'updated' milik Booking
             $bookingPayment->markPaid($booking);
@@ -247,11 +242,7 @@ class BookingController extends Controller
         return response()->json(['status' => $booking->status]);
     }
 
-    // ==========================================
-    // LOGIC BELI SNACK MENYUSUL (DARI HISTORY)
-    // ==========================================
-
-    // 1. Nampilin Halaman Katalog Snack
+    // Snack menyusul: menambah snack ke tiket yang sudah lunas, dari halaman riwayat
     public function addSnackSusulan(Booking $booking)
     {
         $this->ensureOwnBooking($booking);
@@ -274,7 +265,7 @@ class BookingController extends Controller
         ]);
     }
 
-    // 2. Catat pesanan snack sebagai pending, lalu bikin transaksi Midtrans-nya
+    // Catat pesanan snack sebagai pending, lalu buat transaksi Midtrans-nya
     public function checkoutSnackSusulan(Request $request, Booking $booking, SnackOrderService $snackOrder)
     {
         $this->ensureOwnBooking($booking);
@@ -298,7 +289,6 @@ class BookingController extends Controller
                 'first_name' => auth()->user()->name,
                 'email' => auth()->user()->email,
             ],
-            // PENTING: Pake jurus 1 buat bypass redirect Midtrans
             'callbacks' => [
                 'finish' => route('history.index'),
             ]
@@ -316,8 +306,8 @@ class BookingController extends Controller
         return response()->json(['snap_token' => $snapToken, 'order_code' => $order->order_code]);
     }
 
-    // 3. Dipanggil setelah popup sukses. Server menanyakan statusnya sendiri ke Midtrans,
-    //    jadi isi permintaan dari browser tidak pernah dipercaya.
+    // Dipanggil setelah popup sukses. Server menanyakan statusnya sendiri ke Midtrans,
+    // jadi isi permintaan dari browser tidak pernah dipercaya.
     public function confirmSnackSusulan(Booking $booking, SnackOrder $snackOrder, SnackOrderService $service)
     {
         $this->ensureOwnBooking($booking);

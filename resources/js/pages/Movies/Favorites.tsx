@@ -13,7 +13,6 @@ export default function Favorites({ movies }: Props) {
             <Head title="My Favorites" />
 
             <div className="mx-auto max-w-7xl px-4 pt-12 pb-20 lg:px-8">
-                {/* Header Section */}
                 <div className="mb-12 flex flex-col items-start gap-2">
                     <div className="flex items-center gap-3">
                         <div className="h-8 w-1.5 rounded-full bg-red-600"></div>
@@ -22,7 +21,6 @@ export default function Favorites({ movies }: Props) {
                     <p className="text-sm text-gray-500 dark:text-zinc-400">Movies you've saved to watch later.</p>
                 </div>
 
-                {/* Movie Grid */}
                 {movies.length > 0 ? (
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-5 xl:grid-cols-6">
                         {movies.map((movie) => (
@@ -35,7 +33,6 @@ export default function Favorites({ movies }: Props) {
                                         className="absolute inset-0 h-full w-full object-cover"
                                     />
 
-                                    {/* Overlay on Hover */}
                                     <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/95 via-black/40 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                                         <h3 className="line-clamp-1 text-sm font-bold text-white">{movie.title}</h3>
                                         <p className="mt-1 text-[10px] font-medium tracking-wider text-gray-300 uppercase">
@@ -50,7 +47,6 @@ export default function Favorites({ movies }: Props) {
                         ))}
                     </div>
                 ) : (
-                    /* Empty State - Estetik */
                     <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-300 bg-gray-50/50 py-32 dark:border-zinc-800 dark:bg-zinc-900/30">
                         <div className="relative mb-6">
                             <span className="text-6xl">❤️</span>

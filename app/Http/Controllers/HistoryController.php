@@ -18,7 +18,7 @@ class HistoryController extends Controller
             'showtime.studio',
             'tickets',
             'bookingProducts.product',
-            'promo' // <-- (NEW) Jangan lupa load relasi promo biar bisa nampilin nama promonya
+            'promo'
         ])
             ->where('user_id', auth()->id())
             ->latest()

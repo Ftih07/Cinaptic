@@ -4,7 +4,6 @@ import { Movie } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
-// 1. Tambahkan interface Post
 export interface Post {
     id: number;
     title: string;
@@ -31,7 +30,7 @@ interface Props {
     nowShowing: Movie[];
     comingSoon: Movie[];
     allGenres: { id: number; name: string }[];
-    latestPosts: Post[]; // Props untuk artikel
+    latestPosts: Post[];
     filters: {
         search?: string;
         genre?: string;
@@ -67,7 +66,6 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
         );
     };
 
-    // Cek kalau hasil filter benar-benar kosong di kedua section
     const isDataEmpty = nowShowing.length === 0 && comingSoon.length === 0;
 
     return (
@@ -81,16 +79,13 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                 />
             </Head>
 
-            {/* Generic CTA Hero Section */}
+            {/* Bagian atas */}
             <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
-                {/* Background Image */}
                 <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2025&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat opacity-40 dark:opacity-50"></div>
 
-                {/* Overlay Gradients */}
                 <div className="absolute inset-0 bg-gradient-to-b from-gray-50/80 via-gray-50/60 to-gray-50 dark:from-black/80 dark:via-black/60 dark:to-zinc-950"></div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-gray-50 via-gray-50/80 to-transparent dark:from-zinc-950 dark:via-zinc-950/80"></div>
 
-                {/* Konten Text Slogan */}
                 <div className="relative z-10 flex flex-col items-center px-4 text-center">
                     <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-gray-900 drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl dark:text-white">
                         The big screen awaits.
@@ -103,7 +98,7 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                 </div>
             </section>
             <div className="mx-auto max-w-7xl px-4 lg:px-8">
-                {/* 🔍 FILTER BAR */}
+                {/* Saringan */}
                 <div className="relative z-20 -mt-6 mb-12 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-xl md:-mt-10 md:flex-row md:items-end dark:border-zinc-800 dark:bg-zinc-900">
                     <div className="flex-1">
                         <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-zinc-400">Search</label>
@@ -168,7 +163,7 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                     </button>
                 </div>
 
-                {/* 🎬 MOVIE CAROUSEL ATAU EMPTY STATE */}
+                {/* Daftar film */}
                 {!isDataEmpty ? (
                     <>
                         {promoMovies.length > 0 && <PromoMovies movies={promoMovies} />}
@@ -188,17 +183,15 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                     </div>
                 )}
             </div>
-            {/* 📰 SECTION LATEST NEWS & PROMOS (DESIGN DISESUAIKAN) */}
+            {/* Artikel terbaru */}
             {latestPosts && latestPosts.length > 0 && (
                 <div className="mx-auto max-w-7xl px-4 lg:px-8">
                     <section className="mt-14 mb-20 border-t border-gray-200 pt-16 dark:border-zinc-800/80">
-                        {/* Header Section */}
                         <div className="mb-8 flex items-center gap-3">
                             <div className="h-6 w-1.5 rounded-full bg-red-600"></div>
                             <h2 className="text-xl font-bold tracking-tight text-gray-900 md:text-2xl dark:text-white">Latest News & Promos</h2>
                         </div>
 
-                        {/* Grid Artikel */}
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {latestPosts.map((post) => (
                                 <Link
@@ -206,7 +199,6 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                                     href={route('posts.show', post.slug)}
                                     className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-red-500/5 dark:border-zinc-800 dark:bg-zinc-900/80"
                                 >
-                                    {/* Thumbnail (Aspect Video 16:9) dengan Animasi Smooth */}
                                     <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                         <img
                                             src={storageUrl(post.thumbnail)}
@@ -214,23 +206,19 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                                             alt={post.title}
                                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                         />
-                                        {/* Overlay Gradient Halus saat Hover */}
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
 
-                                        {/* Badge Tipe */}
                                         <div className="absolute top-3 left-3 rounded-md bg-red-600 px-2.5 py-1 text-[10px] font-black tracking-widest text-white uppercase shadow-lg">
                                             {post.type}
                                         </div>
                                     </div>
 
-                                    {/* Konten Text */}
                                     <div className="flex flex-1 flex-col p-5">
                                         <h3 className="line-clamp-2 text-base font-bold text-gray-900 transition-colors group-hover:text-red-600 dark:text-white dark:group-hover:text-red-500">
                                             {post.title}
                                         </h3>
                                         <p className="mt-2 line-clamp-2 text-sm text-gray-600 dark:text-zinc-400">{post.excerpt}</p>
 
-                                        {/* Meta Data (Tanggal & Waktu Baca) */}
                                         <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-gray-500 dark:text-zinc-500">
                                             <span>
                                                 {new Date(post.published_at).toLocaleDateString('id-ID', {
@@ -262,7 +250,6 @@ export default function Home({ promoMovies, nowShowing, comingSoon, allGenres, l
                             ))}
                         </div>
 
-                        {/* Tombol View All Posts (Desain sama persis dengan View All Movies) */}
                         <div className="mt-10 flex justify-center">
                             <Link
                                 href={route('posts.index')}
@@ -325,7 +312,6 @@ function PromoMovies({ movies }: { movies: PromoMovie[] }) {
     );
 }
 
-// Sub-komponen Carousel
 interface CarouselProps {
     title: string;
     movies: Movie[];

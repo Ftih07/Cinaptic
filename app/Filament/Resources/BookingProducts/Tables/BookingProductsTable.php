@@ -34,24 +34,23 @@ class BookingProductsTable
                     ->sortable()
                     ->label('Nama Customer'),
 
-                // Tambahan: Munculin foto snack/minumannya
                 ImageColumn::make('product.image')
                     ->label('Foto')
                     ->circular()
                     ->disk('public')
-                    ->defaultImageUrl(url('/images/no-image.svg')), // Opsional kalau fotonya kosong
+                    ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('product.name')
                     ->searchable()
                     ->sortable()
                     ->label('Pesanan F&B')
-                    ->weight('bold') // Ditebalkan biar jelas
-                    ->description(fn(BookingProduct $record): string => $record->quantity . ' Porsi | Rp ' . number_format($record->price, 0, ',', '.')), // Gabung qty & harga di bawah nama
+                    ->weight('bold')
+                    ->description(fn(BookingProduct $record): string => $record->quantity . ' Porsi | Rp ' . number_format($record->price, 0, ',', '.')),
 
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn(string $state): string => match ($state) {
-                        'unclaimed' => 'warning', // Ganti kuning aja, kalau merah (danger) biasanya konotasinya "Error/Gagal"
+                        'unclaimed' => 'warning',
                         'claimed' => 'success',
                         default => 'gray',
                     })
@@ -65,7 +64,7 @@ class BookingProductsTable
                 TextColumn::make('created_at')
                     ->dateTime('d M Y, H:i')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true) // Sembunyikan by default biar gak kepanjangan
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->label('Waktu Pesan'),
             ])
             ->filters([
@@ -78,7 +77,6 @@ class BookingProductsTable
                     ->native(false),
             ])
             ->recordActions([
-                // Custom Action kamu yang keren tadi (Udah aku rapihin dikit)
                 ActionsAction::make('claim')
                     ->label('Tandai Diambil')
                     ->icon('heroicon-o-check-circle')

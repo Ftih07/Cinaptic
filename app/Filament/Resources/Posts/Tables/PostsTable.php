@@ -21,7 +21,7 @@ class PostsTable
                 ImageColumn::make('thumbnail')
                     ->label('Thumbnail')
                     ->circular()
-                    ->disk('public') // PENTING
+                    ->disk('public')
                     ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('title')
@@ -37,7 +37,7 @@ class PostsTable
                     ->searchable()
                     ->badge()
                     ->color('info')
-                    ->toggleable(isToggledHiddenByDefault: true), // Default sembunyi
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('status')
                     ->label('Status')
@@ -49,10 +49,9 @@ class PostsTable
                         }
                         return ucfirst($state);
                     })
-                    // Warnanya disesuaikan
                     ->color(function (string $state, $record): string {
                         if ($state === 'archived' && $record->scheduled_at) {
-                            return 'info'; // Biru kalau lagi dijadwalkan
+                            return 'info';
                         }
                         return match ($state) {
                             'draft' => 'gray',

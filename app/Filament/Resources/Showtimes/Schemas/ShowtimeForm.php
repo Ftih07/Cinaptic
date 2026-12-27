@@ -24,7 +24,7 @@ class ShowtimeForm
     {
         return $schema
             ->components([
-                Grid::make(1)->schema([ // Pakai 1 kolom utama biar ke tengah
+                Grid::make(1)->schema([
 
                     Section::make('Informasi Tayang')->description(self::soldNotice(...))->schema([
                         Select::make('movie_id')
@@ -44,7 +44,7 @@ class ShowtimeForm
                             ->searchable()
                             ->preload()
                             ->columnSpan(1),
-                    ])->columns(2), // Dibagi 2 kiri-kanan untuk Film & Studio
+                    ])->columns(2),
 
                     Section::make('Jadwal & Harga')->schema([
                         DatePicker::make('show_date')
@@ -54,14 +54,14 @@ class ShowtimeForm
                             ->native(false)
                             ->columnSpanFull(),
 
-                        Grid::make(2)->schema([ // Bikin grid lagi khusus buat Jam
+                        Grid::make(2)->schema([
                             TimePicker::make('start_time')
                                 ->label('Jam Mulai')
                                 ->required()
                                 ->seconds(false)
                                 ->displayFormat('H:i')
                                 ->rule(fn (Get $get, ?Showtime $record) => self::studioIsFree($get, $record))
-                                ->prefixIcon('heroicon-o-clock'), // Tambah icon
+                                ->prefixIcon('heroicon-o-clock'),
 
                             TimePicker::make('end_time')
                                 ->label('Jam Selesai')
@@ -83,7 +83,7 @@ class ShowtimeForm
                             ->step(5000)
                             ->columnSpanFull(),
                     ]),
-                ])->columnSpan('lg'), // Biar formnya nggak terlalu melebar (centered)
+                ])->columnSpan('lg'),
             ]);
     }
 

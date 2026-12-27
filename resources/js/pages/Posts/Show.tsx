@@ -5,7 +5,6 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
-// Interface untuk Komentar & Reply
 interface Comment {
     id: number;
     content: string;
@@ -14,7 +13,7 @@ interface Comment {
         id: number;
         name: string;
     };
-    replies?: Comment[]; // Tambahan untuk menampung balasan
+    replies?: Comment[];
 }
 
 interface PostDetail {
@@ -35,7 +34,6 @@ interface PostDetail {
     comments: Comment[];
 }
 
-// 2. Bikin Interface buat RelatedPost (Sama persis kayak Post di file Index)
 interface RelatedPost {
     id: number;
     title: string;
@@ -47,28 +45,24 @@ interface RelatedPost {
     published_at: string;
 }
 
-// 3. Masukin RelatedPost[] ke dalam Props
 interface Props {
     post: PostDetail;
-    relatedPosts: RelatedPost[]; // <--- Ganti any[] di sini
+    relatedPosts: RelatedPost[];
     isLiked: boolean;
     isSaved: boolean;
 }
 
-// 4. Buat SharedProps biar auth-nya nggak butuh 'as any'
 interface SharedProps extends PageProps {
     auth: {
-        user: unknown | null; // unknown lebih aman daripada any
+        user: unknown | null;
     };
 }
 
 export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
     const { auth } = usePage<SharedProps>().props;
 
-    // State Komentar Utama
     const [commentText, setCommentText] = useState('');
 
-    // State Komentar Balasan (Reply)
     const [replyingTo, setReplyingTo] = useState<number | null>(null);
     const [replyText, setReplyText] = useState('');
 
@@ -76,9 +70,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
     const [copied, setCopied] = useState(false);
     const postUrl = typeof window !== 'undefined' ? window.location.href : '';
 
-    // ==========================================
-    // LOGIKA SHARE BUTTONS
-    // ==========================================
     const handleCopyLink = () => {
         navigator.clipboard.writeText(postUrl);
         setCopied(true);
@@ -97,9 +88,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
         setShowShareMenu(false);
     };
 
-    // ==========================================
-    // LOGIKA LIKE, SAVE & COMMENT
-    // ==========================================
     const toggleLike = () => {
         if (!auth?.user) return toast.error('Silakan Log In terlebih dahulu untuk menyukai artikel ini.');
         router.post(route('posts.like', post.id), {}, { preserveScroll: true });
@@ -113,7 +101,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
     // Misalnya terlalu sering mengirim, atau komentar yang dibalas sudah dihapus
     const showCommentError = (errors: Record<string, string>) => toast.error(Object.values(errors)[0]);
 
-    // Kirim Komentar Utama
     const submitComment = (e: React.FormEvent) => {
         e.preventDefault();
         if (!commentText.trim()) return;
@@ -128,7 +115,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
         );
     };
 
-    // Kirim Balasan (Reply)
     const submitReply = (e: React.FormEvent, parentId: number) => {
         e.preventDefault();
         if (!replyText.trim()) return;
@@ -137,13 +123,13 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
             route('posts.comment', post.id),
             {
                 content: replyText,
-                parent_id: parentId, // Kirim ID komentar utamanya
+                parent_id: parentId,
             },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     setReplyText('');
-                    setReplyingTo(null); // Tutup form reply setelah sukses
+                    setReplyingTo(null);
                 },
                 onError: showCommentError,
             },
@@ -156,9 +142,8 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                 <meta name="description" content={post.excerpt || undefined} head-key="description" />
             </Head>
 
-            {/* ARTIKEL UTAMA */}
+            {/* Artikel utama */}
             <article className="mx-auto max-w-4xl px-4 pt-32 pb-12 lg:px-8">
-                {/* Meta Header */}
                 <div className="mb-8 text-center">
                     <span className="inline-block rounded bg-red-600/10 px-3 py-1 text-xs font-black tracking-widest text-red-600 uppercase dark:bg-red-500/20 dark:text-red-400">
                         {post.type}
@@ -167,9 +152,7 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                         {post.title}
                     </h1>
 
-                    {/* BAGIAN META INFO (AUTHOR, TANGGAL, VIEW) */}
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-medium text-gray-500 dark:text-zinc-400">
-                        {/* TAMPILAN AUTHOR */}
                         <span className="flex items-center gap-1.5 font-bold text-gray-900 dark:text-gray-200">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -212,7 +195,7 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                     dangerouslySetInnerHTML={{ __html: post.content }}
                 />
 
-                {/* ACTION BAR (LIKE, SAVE, SHARE) */}
+                {/* Suka, simpan, dan bagikan */}
                 <div className="mt-16 flex items-center justify-between border-y border-gray-200 py-6 dark:border-zinc-800">
                     <div className="flex items-center gap-4">
                         <button
@@ -256,7 +239,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                         </button>
                     </div>
 
-                    {/* SHARE DROPDOWN */}
                     <div className="relative">
                         <button
                             onClick={() => setShowShareMenu(!showShareMenu)}
@@ -272,7 +254,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                             </svg>
                             {copied ? 'Copied!' : 'Share'}
                         </button>
-                        {/* Menu Share Pop-up */}
                         {showShareMenu && (
                             <div className="absolute right-0 bottom-full z-50 mb-2 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-800">
                                 <button
@@ -313,17 +294,14 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                 </div>
             </article>
 
-            {/* BAGIAN BAWAH */}
             <div className="mx-auto max-w-7xl px-4 pb-20 lg:px-8">
                 <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
-                    {/* 💬 KOLOM KOMENTAR (Kiri) */}
+                    {/* Kiri: komentar */}
                     <div className="lg:col-span-8">
-                        {/* Hitung total komentar + total balasan biar akurat */}
                         <h3 className="mb-8 text-2xl font-bold text-gray-900 dark:text-white">
                             Comments ({post.comments?.reduce((acc, curr) => acc + 1 + (curr.replies?.length || 0), 0) || 0})
                         </h3>
 
-                        {/* Form Komentar Utama */}
                         <div className="mb-10 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                             {auth?.user ? (
                                 <form onSubmit={submitComment}>
@@ -355,12 +333,10 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                             )}
                         </div>
 
-                        {/* List Komentar Bersarang */}
                         <div className="space-y-8">
                             {post.comments?.length > 0 ? (
                                 post.comments.map((comment) => (
                                     <div key={comment.id} className="border-b border-gray-100 pb-8 dark:border-zinc-800/50">
-                                        {/* --- KOMENTAR UTAMA --- */}
                                         <div className="flex gap-4">
                                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-sm font-bold text-white">
                                                 {comment.user.name.charAt(0).toUpperCase()}
@@ -380,7 +356,6 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                                                 </div>
                                                 <p className="mt-2 text-sm leading-relaxed text-gray-700 dark:text-zinc-300">{comment.content}</p>
 
-                                                {/* Tombol Balas (Reply) */}
                                                 {!!auth?.user && (
                                                     <button
                                                         onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
@@ -406,7 +381,7 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                                             </div>
                                         </div>
 
-                                        {/* --- FORM BALASAN (Muncul kalau tombol Reply diklik) --- */}
+                                        {/* Kolom balasan */}
                                         {replyingTo === comment.id && (
                                             <div className="mt-4 ml-14">
                                                 <form onSubmit={(e) => submitReply(e, comment.id)}>
@@ -430,7 +405,7 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                                             </div>
                                         )}
 
-                                        {/* --- LIST BALASAN (REPLIES) --- */}
+                                        {/* Daftar balasan */}
                                         {comment.replies && comment.replies.length > 0 && (
                                             <div className="mt-6 ml-12 space-y-6 border-l-2 border-gray-100 pl-4 sm:ml-14 sm:pl-6 dark:border-zinc-800">
                                                 {comment.replies.map((reply) => (
@@ -465,7 +440,7 @@ export default function Show({ post, relatedPosts, isLiked, isSaved }: Props) {
                         </div>
                     </div>
 
-                    {/* 📰 RELATED POSTS (Kanan) */}
+                    {/* Kanan: artikel terkait */}
                     <div className="lg:col-span-4">
                         <h3 className="mb-8 text-xl font-bold text-gray-900 dark:text-white">Related Articles</h3>
                         <div className="flex flex-col gap-6">

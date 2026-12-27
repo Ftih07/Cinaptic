@@ -16,7 +16,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
     const { auth } = usePage<SharedData>().props;
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Helper untuk cek URL image (apakah link Google/FB atau link file lokal)
+    // Foto dari Google dan Facebook berupa alamat lengkap
     const getImageUrl = (path: string | null | undefined) => {
         if (!path) return null;
         return path.startsWith('http') ? path : `/storage/${path}`;
@@ -24,7 +24,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 
     const [previewImage, setPreviewImage] = useState<string | null>(getImageUrl(auth.user.profile_image));
 
-    // Perhatikan kita pakai `post` di sini, dan ada `_method: 'patch'`
+    // Berkas tidak bisa dikirim lewat PATCH, jadi memakai POST dengan _method
     const { data, setData, post, errors, processing, recentlySuccessful } = useForm({
         _method: 'patch',
         name: auth.user.name,
@@ -36,14 +36,13 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
         const file = e.target.files?.[0];
         if (file) {
             setData('profile_image', file);
-            setPreviewImage(URL.createObjectURL(file)); // Bikin preview instan
+            setPreviewImage(URL.createObjectURL(file));
         }
     };
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        // Pake POST dan forceFormData supaya file gambar bisa ke-kirim
         post(route('profile.update'), {
             forceFormData: true,
             preserveScroll: true,
@@ -58,7 +57,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                 <HeadingSmall title="Profile information" description="Update your name, email address, and avatar" />
 
                 <form onSubmit={submit} className="space-y-6">
-                    {/* --- BAGIAN AVATAR --- */}
+                    {/* Foto profil */}
                     <div className="flex items-center gap-6">
                         <Avatar className="h-20 w-20 bg-gray-200 ring-2 ring-gray-300 dark:bg-zinc-800 dark:ring-zinc-700">
                             {previewImage && <AvatarImage src={previewImage} alt="Profile" referrerPolicy="no-referrer" className="object-cover" />}
@@ -86,7 +85,6 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                             <InputError className="mt-1" message={errors.profile_image} />
                         </div>
                     </div>
-                    {/* --------------------- */}
 
                     <div className="grid gap-2">
                         <Label htmlFor="name" className="text-gray-900 dark:text-white">

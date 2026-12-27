@@ -6,7 +6,7 @@ export interface Auth {
 
 export interface PageProps {
     auth: Auth;
-    [key: string]: unknown; // 🔥 WAJIB buat Inertia
+    [key: string]: unknown; // Dibutuhkan Inertia
 }
 
 export interface BreadcrumbItem {
@@ -79,7 +79,7 @@ export interface Showtime {
     price: number;
     seats_left: number; // Dihitung di MovieController
     promo?: ShowtimePromo | null;
-    studio?: Studio; // Relasi
+    studio?: Studio;
 }
 
 export interface Movie {
@@ -97,14 +97,14 @@ export interface Movie {
     poster: string | null;
     trailer_url?: string;
     created_at: string;
-    categories?: Category[]; // Relasi Many-to-Many
-    showtimes?: Showtime[]; // Relasi One-to-Many
+    categories?: Category[];
+    showtimes?: Showtime[];
 }
 
-// Type khusus buat detail film yang jadwalnya udah dikelompokkan
+// Halaman detail film
 export interface MovieDetail extends Movie {
-    groupedShowtimes: Record<string, Showtime[]>; // Key: Tanggal, Value: Array Jadwal
-    is_favorited?: boolean; // <--- TAMBAHKAN BARIS INI (Pakai ? biar aman kalau datanya kosong)
+    groupedShowtimes: Record<string, Showtime[]>; // Kuncinya tanggal
+    is_favorited?: boolean;
 }
 
 export interface ProductCategory {

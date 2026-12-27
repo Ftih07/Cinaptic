@@ -20,26 +20,21 @@ interface Props {
 }
 
 export default function MyList({ savedPosts, likedPosts }: Props) {
-    // State untuk ngatur tab mana yang aktif (default: 'saved')
     const [activeTab, setActiveTab] = useState<'saved' | 'liked'>('saved');
 
-    // Menentukan data mana yang mau di-render berdasarkan tab
     const displayedPosts = activeTab === 'saved' ? savedPosts : likedPosts;
 
     return (
         <MainLayout>
             <Head title="My Reading List" />
 
-            {/* Generic CTA Hero Section */}
+            {/* Bagian atas */}
             <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
-                {/* Background Image */}
                 <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat opacity-40 dark:opacity-50"></div>
 
-                {/* Overlay Gradients */}
                 <div className="absolute inset-0 bg-gradient-to-b from-gray-50/80 via-gray-50/60 to-gray-50 dark:from-black/80 dark:via-black/60 dark:to-zinc-950"></div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-gray-50 via-gray-50/80 to-transparent dark:from-zinc-950 dark:via-zinc-950/80"></div>
 
-                {/* Konten Text Slogan */}
                 <div className="relative z-10 flex flex-col items-center px-4 text-center">
                     <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-gray-900 drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl dark:text-white">
                         My
@@ -52,7 +47,7 @@ export default function MyList({ savedPosts, likedPosts }: Props) {
             </section>
 
             <div className="mx-auto max-w-7xl px-4 lg:px-8">
-                {/* 🗂️ TABS SECTION */}
+                {/* Tab */}
                 <div className="mb-12 flex justify-center">
                     <div className="flex w-full space-x-2 overflow-x-auto rounded-xl bg-gray-100 p-1.5 sm:w-auto dark:bg-zinc-900/80">
                         <button
@@ -107,7 +102,7 @@ export default function MyList({ savedPosts, likedPosts }: Props) {
                     </div>
                 </div>
 
-                {/* 📰 GRID ARTIKEL */}
+                {/* Daftar artikel */}
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {displayedPosts.map((post) => (
                         <Link
@@ -165,7 +160,6 @@ export default function MyList({ savedPosts, likedPosts }: Props) {
                     ))}
                 </div>
 
-                {/* Empty State */}
                 {displayedPosts.length === 0 && (
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 py-24 dark:border-zinc-800 dark:bg-zinc-900/50">
                         <span className="mb-4 text-5xl">📭</span>

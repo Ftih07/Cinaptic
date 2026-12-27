@@ -13,7 +13,6 @@ class PostFactory extends Factory
 
     public function definition(): array
     {
-        // 1. Kita siapkan daftar judul ala artikel dan promo bioskop
         $indonesianTitles = [
             'Review Film Agak Laen: Mengocok Perut dari Awal Sampai Akhir',
             'Promo Spesial Weekend: Nonton Hemat Beli 1 Gratis 1',
@@ -27,7 +26,6 @@ class PostFactory extends Factory
             'Behind the Scene: Pembuatan CGI Film Bertema Luar Angkasa'
         ];
 
-        // 2. Faker akan memilih salah satu judul di atas secara acak
         $title = $this->faker->randomElement($indonesianTitles);
 
         return [
@@ -35,10 +33,8 @@ class PostFactory extends Factory
             'movie_id' => null,
             'type' => $this->faker->randomElement(['article', 'promo']),
             'title' => $title,
-            // Slug-nya bakal menyesuaikan judul bahasa Indonesianya
             'slug' => \Illuminate\Support\Str::slug($title) . '-' . $this->faker->numberBetween(100, 999),
 
-            // Untuk konten panjang, nggak apa-apa pakai Latin biar teksnya kelihatan penuh pas dites
             'content' => '<p>' . implode('</p><p>', $this->faker->paragraphs(5)) . '</p>',
             'excerpt' => $this->faker->paragraph(2),
             'thumbnail' => null,

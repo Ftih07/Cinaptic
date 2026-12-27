@@ -10,13 +10,12 @@ use Filament\Widgets\TableWidget as BaseWidget;
 class LatestBookings extends BaseWidget
 {
     protected static ?int $sort = 4;
-    protected int | string | array $columnSpan = 'full'; // Biar tabelnya full width (lebar penuh)
+    protected int | string | array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {
         return $table
             ->query(
-                // Ambil 5 transaksi terakhir saja
                 Booking::query()->latest()->limit(5)
             )
             ->columns([
@@ -25,7 +24,6 @@ class LatestBookings extends BaseWidget
                     ->searchable()
                     ->copyable(),
 
-                // Asumsi ada relasi 'user' di model Booking
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Pelanggan'),
 
@@ -47,6 +45,6 @@ class LatestBookings extends BaseWidget
                     ->dateTime('d M Y, H:i')
                     ->sortable(),
             ])
-            ->paginated(false); // Matikan pagination karena cuma nampilin 5 terbaru
+            ->paginated(false);
     }
 }

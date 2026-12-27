@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('author_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('movie_id')->nullable()->constrained('movies')->nullOnDelete(); // Opsional, hapus jika tidak ada tabel movies
+            $table->foreignId('movie_id')->nullable()->constrained('movies')->nullOnDelete();
             $table->enum('type', ['article', 'promo']);
             $table->string('title');
             $table->string('slug')->unique();

@@ -22,7 +22,7 @@ class PromoForm
         return $schema
             ->components([
                 Grid::make(3)->schema([
-                    // KOLOM KIRI (Detail Utama Promo)
+                    // Kolom kiri: detail promo
                     Group::make()->schema([
                         Section::make('Informasi Dasar')->schema([
                             TextInput::make('name')
@@ -42,7 +42,7 @@ class PromoForm
                                 ->unique(ignoreRecord: true)
                                 ->placeholder('Contoh: MERDEKA26')
                                 ->helperText('Biarkan KOSONG jika promo ini otomatis aktif tanpa perlu input kode (Auto-Apply).')
-                                ->extraInputAttributes(['style' => 'text-transform: uppercase;']), // Bikin kodenya huruf besar semua
+                                ->extraInputAttributes(['style' => 'text-transform: uppercase;']),
                         ])->columns(1),
 
                         Section::make('Besaran Diskon')->schema([
@@ -53,9 +53,9 @@ class PromoForm
                                     'percentage' => 'Persentase (%)',
                                 ])
                                 ->required()
-                                ->live(), // Pakai live() gantiin reactive() di versi 5
+                                ->live(),
 
-                            Grid::make(2)->schema([ // Sub-grid biar sebelahan
+                            Grid::make(2)->schema([
                                 TextInput::make('discount_value')
                                     ->label('Nilai Diskon')
                                     ->numeric()
@@ -73,12 +73,12 @@ class PromoForm
                                     ->placeholder('Misal: 25000')
                                     ->prefix('Rp')
                                     ->helperText('Kosongkan jika tidak ada batas maksimal.')
-                                    ->visible(fn(Get $get) => $get('discount_type') === 'percentage'), // Cuma muncul kalau tipe diskonnya persen
+                                    ->visible(fn(Get $get) => $get('discount_type') === 'percentage'),
                             ]),
                         ]),
                     ])->columnSpan(['lg' => 2]),
 
-                    // KOLOM KANAN (Pengaturan Waktu & Syarat)
+                    // Kolom kanan: waktu dan syarat
                     Group::make()->schema([
                         Section::make('Masa Berlaku & Kuota')->schema([
                             DateTimePicker::make('start_date')
@@ -89,7 +89,7 @@ class PromoForm
                             DateTimePicker::make('end_date')
                                 ->label('Tanggal & Waktu Selesai')
                                 ->required()
-                                ->after('start_date') // Validasi nggak boleh mendahului waktu mulai
+                                ->after('start_date')
                                 ->native(false),
 
                             TextInput::make('quota')
@@ -102,22 +102,22 @@ class PromoForm
                                 ->label('Status Promo')
                                 ->helperText('Status diatur otomatis oleh sistem. Ubah Tanggal Selesai ke hari kemarin jika ingin mematikan promo lebih awal.')
                                 ->default(true)
-                                ->disabled() // Bikin view-only / terkunci
-                                ->dehydrated(), // WAJIB ADA: Biar pas Create promo baru, nilai 'true' tetep dikirim ke database
+                                ->disabled()
+                                ->dehydrated(), // Isian yang dinonaktifkan tidak ikut tersimpan tanpa ini
                         ]),
                     ])->columnSpan(['lg' => 1]),
 
                 ])->columnSpanFull(),
 
-                // INI BAGIAN RULE ENGINE-NYA (Dibikin Full Width di bawah)
+                // Syarat promo, diperiksa PromoService::evaluatePromo()
                 Section::make('Syarat & Ketentuan (Rules)')
                     ->description('Tambahkan syarat-syarat khusus agar promo ini bisa digunakan oleh pelanggan.')
                     ->schema([
                         Repeater::make('rules')
                             ->relationship()
-                            ->hiddenLabel() // Udah ada judul section, jadi label repeaternya disembunyiin aja
-                            ->collapsible() // Biar kotak rules-nya bisa di-minimize
-                            ->defaultItems(0) // Defaultnya kosong, admin tinggal klik "Add" kalau butuh
+                            ->hiddenLabel()
+                            ->collapsible()
+                            ->defaultItems(0)
                             ->addActionLabel('Tambah Syarat Baru')
                             ->schema([
                                 Select::make('rule_type')
@@ -134,7 +134,7 @@ class PromoForm
                                     ->required()
                                     ->placeholder('Contoh: 100000 atau 2 atau Saturday'),
                             ])->columns(2)
-                    ])->collapsible(), // Sectionnya juga bisa di-minimize
+                    ])->collapsible(),
             ]);
     }
 }

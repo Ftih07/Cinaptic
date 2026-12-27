@@ -18,7 +18,7 @@ class ProductForm
         return $schema
             ->components([
                 Grid::make(3)->schema([
-                    // KOLOM KIRI (Porsi 2/3)
+                    // Kolom kiri
                     Group::make()->schema([
                         Section::make('Informasi Produk')->schema([
                             TextInput::make('name')
@@ -38,32 +38,32 @@ class ProductForm
                                 ->required()
                                 ->numeric()
                                 ->prefix('Rp')
-                                ->step(1000) // Kelipatan seribu biar gampang ngetiknya
+                                ->step(1000)
                                 ->label('Harga'),
 
                             Textarea::make('description')
                                 ->label('Deskripsi')
-                                ->rows(4) // Dibikin agak tinggi kotaknya
+                                ->rows(4)
                                 ->placeholder('Jelaskan detail produk, misal: Popcorn manis ukuran besar untuk 2 orang...')
                                 ->columnSpanFull(),
-                        ])->columns(2), // Dibagi 2 biar inputan nggak terlalu manjang ke kanan
+                        ])->columns(2),
                     ])->columnSpan(['lg' => 2]),
 
-                    // KOLOM KANAN (Porsi 1/3 khusus buat gambar)
+                    // Kolom kanan: gambar
                     Group::make()->schema([
                         Section::make('Gambar Produk')->schema([
                             FileUpload::make('image')
                                 ->image()
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']) // SVG bisa berisi skrip
                                 ->directory('products')
-                                ->disk('public') // Wajib pakai ini
-                                ->imageEditor()  // Biar admin bisa potong/crop gambar di web
+                                ->disk('public')
+                                ->imageEditor()
                                 ->label('Upload Gambar')
-                                ->hiddenLabel()  // Sembunyiin labelnya karena judul section udah jelas
+                                ->hiddenLabel()
                                 ->columnSpanFull(),
                         ]),
                     ])->columnSpan(['lg' => 1]),
-                ])->columnSpanFull() // Biar memenuhi lebar layar
+                ])->columnSpanFull()
             ]);
     }
 }

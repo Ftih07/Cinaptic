@@ -1,5 +1,5 @@
 import React from 'react';
-import { Promo } from '@/types'; // <--- IMPORT DARI TYPES
+import { Promo } from '@/types';
 
 interface Props {
     isOpen: boolean;
@@ -13,10 +13,8 @@ export default function PromoModal({ isOpen, onClose, onSelectPromo, promos }: P
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity">
-            {/* Modal Container */}
             <div className="relative w-full max-w-md animate-fade-in-up rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900">
                 
-                {/* Header */}
                 <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-zinc-800">
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">Promo Tersedia</h3>
                     <button 
@@ -27,7 +25,6 @@ export default function PromoModal({ isOpen, onClose, onSelectPromo, promos }: P
                     </button>
                 </div>
 
-                {/* Promo List */}
                 <div className="max-h-[60vh] overflow-y-auto pr-2">
                     {promos.length > 0 ? (
                         <div className="space-y-4">

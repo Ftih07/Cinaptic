@@ -12,7 +12,7 @@ use Carbon\Carbon;
 
 class StatsOverview extends BaseWidget
 {
-    protected static ?int $sort = 1; // Taruh paling atas
+    protected static ?int $sort = 1;
 
     protected function getStats(): array
     {
@@ -25,7 +25,6 @@ class StatsOverview extends BaseWidget
             ->whereHas('booking', fn ($query) => $query->paid())
             ->count();
 
-        // Hitung Jadwal Tayang Hari Ini
         $showtimesToday = Showtime::active()->whereDate('show_date', $today)->count();
 
         return [

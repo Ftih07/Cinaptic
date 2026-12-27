@@ -216,7 +216,8 @@ Pembayaran memakai Midtrans *sandbox*. Model AI: Gemini (Google) di server dan Q
 
 ### Deklarasi alat bantu AI
 
+- **Chatbot AI** membantu menulis sebagian kode aplikasi tiket pada Maret 2026. Commit dari masa itu tidak memuat penandanya.
 - **Claude Code (Anthropic)** dipakai untuk audit, perancangan, dokumentasi, serta menulis sebagian besar kode dan test yang ditambahkan sejak 25 Desember 2026, termasuk agen AI. Alat ini juga membantu perintah akun demo pada 11 Desember 2026.
 - **Claude (claude.ai)** dipakai untuk *brainstorming* ide, menyusun *prompt*, dan meninjau rencana serta dokumen.
 - Tim menentukan prioritas, mencoba hasilnya di browser, dan menyetujui setiap perubahan sebelum di-*commit*.
-- Commit yang dibantu memuat baris `Co-Authored-By: Claude`.
+- Commit yang dibantu Claude Code memuat baris `Co-Authored-By: Claude`.

@@ -30,7 +30,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 </div>
 
                 <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
-                    {/* Sidebar Navigasi Settings (Kiri) */}
+                    {/* Kiri: menu pengaturan */}
                     <aside className="w-full max-w-xl lg:w-48">
                         <nav className="flex flex-col space-y-2">
                             {sidebarNavItems.map((item) => (
@@ -40,10 +40,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                                     variant="ghost"
                                     asChild
                                     className={cn('w-full justify-start transition-colors', {
-                                        // Active State (Merah)
                                         'rounded-none border-l-2 border-red-600 bg-red-50 font-bold text-red-700 hover:bg-red-100 hover:text-red-800 dark:bg-zinc-800/80 dark:text-red-500 dark:hover:bg-zinc-800 dark:hover:text-red-400':
                                             currentPath === item.url,
-                                        // Inactive State
                                         'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-400 dark:hover:bg-zinc-800/50 dark:hover:text-white':
                                             currentPath !== item.url,
                                     })}
@@ -58,7 +56,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
                     <Separator className="my-6 bg-gray-200 md:hidden dark:bg-zinc-800" />
 
-                    {/* Area Konten Settings (Kanan) */}
+                    {/* Kanan: isi pengaturan */}
                     <div className="flex-1 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:max-w-2xl md:p-8 dark:border-zinc-800 dark:bg-zinc-900">
                         <section className="space-y-12">{children}</section>
                     </div>

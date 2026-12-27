@@ -44,7 +44,6 @@ class WebhookController extends Controller
             return response()->json(['message' => 'Status berhasil diupdate!']);
         }
 
-        // Cari transaksi di database
         $booking = Booking::where('booking_code', $orderId)->first();
         if (!$booking) return response()->json(['message' => 'Transaksi tidak ditemukan'], 404);
 

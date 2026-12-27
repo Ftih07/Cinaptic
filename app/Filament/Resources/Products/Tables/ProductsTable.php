@@ -17,26 +17,26 @@ class ProductsTable
             ->columns([
                 ImageColumn::make('image')
                     ->label('Foto')
-                    ->disk('public') // <--- INI KUNCI BIAR GAMBAR MUNCUL
-                    ->circular() // Dibikin bulat biar estetik
+                    ->disk('public')
+                    ->circular()
                     ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('name')
                     ->label('Nama Produk')
                     ->searchable()
-                    ->weight('bold') // Ditebalkan
+                    ->weight('bold')
                     ->sortable(),
 
                 TextColumn::make('category.name')
                     ->label('Kategori')
-                    ->badge() // Dibikin bentuk label/stiker
+                    ->badge()
                     ->color('info')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('price')
                     ->label('Harga')
-                    ->money('IDR', locale: 'id_ID') // Otomatis format uang (Rp 15.000,00)
+                    ->money('IDR', locale: 'id_ID')
                     ->sortable(),
 
                 TextColumn::make('created_at')
@@ -51,9 +51,9 @@ class ProductsTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('name', 'asc') // Urutkan berdasarkan abjad A-Z
+            ->defaultSort('name', 'asc')
             ->filters([
-                // Nanti bisa tambahin filter berdasarkan kategori di sini kalau produknya udah banyak
+                //
             ])
             ->recordActions([
                 EditAction::make(),

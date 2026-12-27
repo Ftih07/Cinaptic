@@ -21,7 +21,7 @@ class PromosTable
                     ->label('Nama Promo')
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn($record) => $record->description), // Nampilin deskripsi promo kecil di bawah nama
+                    ->description(fn($record) => $record->description),
 
                 TextColumn::make('code')
                     ->label('Kode Promo')
@@ -35,17 +35,14 @@ class PromosTable
                 TextColumn::make('discount_value')
                     ->label('Nilai Diskon')
                     ->formatStateUsing(function ($state, $record) {
-                        // Logika pinter buat nampilin format diskon
                         if ($record->discount_type === 'percentage') {
                             $text = $state . '%';
-                            // Kalau ada maksimal diskonnya, tampilin juga
                             if ($record->max_discount) {
                                 $text .= ' (Max: Rp ' . number_format($record->max_discount, 0, ',', '.') . ')';
                             }
                             return $text;
                         }
 
-                        // Kalau tipenya fixed/nominal
                         return 'Rp ' . number_format($state, 0, ',', '.');
                     })
                     ->sortable(),
@@ -62,8 +59,8 @@ class PromosTable
                     ->numeric()
                     ->sortable()
                     ->badge()
-                    ->color(fn($state) => $state === null || $state > 10 ? 'success' : 'danger') // Merah kalau kuota menipis (<= 10)
-                    ->formatStateUsing(fn($state) => $state === null ? 'Tanpa Batas' : $state . ' Tiket'), // Kalau null brarti unlimited
+                    ->color(fn($state) => $state === null || $state > 10 ? 'success' : 'danger')
+                    ->formatStateUsing(fn($state) => $state === null ? 'Tanpa Batas' : $state . ' Tiket'),
 
                 TextColumn::make('period')
                     ->label('Masa Berlaku')
@@ -72,14 +69,10 @@ class PromosTable
                         $end = \Carbon\Carbon::parse($record->end_date)->format('d M Y');
                         return $start . ' - ' . $end;
                     })
-                    // 1. Tampilkan teks peringatan kecil di bawah tanggal
                     ->description(fn($record) => $record->end_date < now() ? '⚠️ Sudah Kedaluwarsa' : 'Aktif / Akan Datang')
 
-                    // 2. Ubah warna teks jadi merah kalau udah expired
                     ->color(fn($record) => $record->end_date < now() ? 'danger' : 'gray')
                     ->icon('heroicon-o-calendar'),
-
-                // Jangan lupa import: use Filament\Tables\Columns\IconColumn; di atas file
 
                 IconColumn::make('is_active')
                     ->boolean()
@@ -88,7 +81,7 @@ class PromosTable
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                // Filter bisa ditambahkan nanti
+                //
             ])
             ->recordActions([
                 EditAction::make(),

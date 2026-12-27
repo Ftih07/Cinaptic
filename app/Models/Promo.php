@@ -77,30 +77,24 @@ class Promo extends Model
     }
 
     /**
-     * Trik Lazy Update pakai Event 'retrieved'
-     * Berjalan diam-diam setiap kali data Promo ditarik dari Database
+     * Status promo mengikuti tanggal selesai dan kuotanya: diperbaiki setiap kali promo dibaca
+     * atau disimpan, jadi tidak bisa dimatikan manual.
      */
     protected static function booted()
     {
         static::retrieved(function (Promo $promo) {
             $now = now();
 
-            // Cek kondisi realita saat ini
             $isExpired = $promo->end_date < $now;
             $isQuotaEmpty = $promo->quota !== null && $promo->quota <= 0;
 
-            // Promo SEHARUSNYA aktif kalau dia BELUM expired DAN kuotanya MASIH ada
             $shouldBeActive = !$isExpired && !$isQuotaEmpty;
 
-            // Kalau status di database beda dengan seharusnya, baru kita update diam-diam!
-            // (Jadi kalau di db mati (0) tapi harusnya nyala (1), dia otomatis nyala)
-            // (Kalau di db nyala (1) tapi harusnya mati (0), dia otomatis mati)
             if ($promo->is_active !== $shouldBeActive) {
                 $promo->updateQuietly(['is_active' => $shouldBeActive]);
             }
         });
 
-        // (Opsional) Biar pas admin nyimpen form edit, statusnya juga langsung dikoreksi
         static::saving(function (Promo $promo) {
             $now = now();
             $isExpired = $promo->end_date < $now;

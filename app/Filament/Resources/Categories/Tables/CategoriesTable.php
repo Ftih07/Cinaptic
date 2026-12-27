@@ -16,16 +16,16 @@ class CategoriesTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable()
-                    ->weight('bold'), // Biar nama kategori lebih tegas
+                    ->weight('bold'),
 
                 TextColumn::make('description')
                     ->label('Description')
-                    ->limit(50) // Membatasi teks jadi 50 karakter biar tabel gak lebar banget
+                    ->limit(50)
                     ->tooltip(function (TextColumn $column): ?string {
                         return $column->getState();
-                    }) // Kalau di-hover mouse, muncul teks full-nya
-                    ->wrap() // Kalau masih panjang, dia turun ke bawah (multiline)
-                    ->placeholder('No description provided.') // Kalau kosong ada tulisannya
+                    })
+                    ->wrap()
+                    ->placeholder('No description provided.')
                     ->searchable(),
 
                 TextColumn::make('created_at')

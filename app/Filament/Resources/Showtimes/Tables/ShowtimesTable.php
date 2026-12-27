@@ -28,31 +28,28 @@ class ShowtimesTable
                 'tickets as held_count' => fn (Builder $query) => $query->whereIn('bookings.status', SeatService::HOLDING_STATUSES),
             ]))
             ->columns([
-                // Kita panggil relasi ke tabel movie untuk ambil title-nya
                 TextColumn::make('movie.title')
                     ->label('Judul Film')
                     ->searchable()
                     ->sortable()
                     ->weight('bold')
-                    ->icon('heroicon-o-film'), // Kasih icon kecil biar manis
+                    ->icon('heroicon-o-film'),
 
                 TextColumn::make('studio.name')
                     ->label('Studio')
                     ->searchable()
                     ->sortable()
-                    ->badge() // Dibikin kayak badge biar beda
+                    ->badge()
                     ->color('info'),
 
                 TextColumn::make('show_date')
                     ->label('Tanggal Tayang')
-                    ->date('l, d M Y') // Formatnya jadi kayak: Monday, 25 Mar 2026
+                    ->date('l, d M Y')
                     ->sortable(),
 
-                // Kita gabungin Jam Mulai dan Jam Selesai dalam 1 kolom pakai Stack & Split (Opsional, tapi bikin rapi)
                 TextColumn::make('time')
                     ->label('Waktu (Mulai - Selesai)')
                     ->getStateUsing(function ($record) {
-                        // Mengambil data dan memformatnya, misal: "14:00 - 16:30"
                         return \Carbon\Carbon::parse($record->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::parse($record->end_time)->format('H:i');
                     })
                     ->icon('heroicon-o-clock'),
@@ -64,7 +61,7 @@ class ShowtimesTable
 
                 TextColumn::make('price')
                     ->label('Harga Tiket')
-                    ->money('IDR', locale: 'id_ID') // Format uang Rupiah yang bener
+                    ->money('IDR', locale: 'id_ID')
                     ->sortable(),
 
                 TextColumn::make('status')

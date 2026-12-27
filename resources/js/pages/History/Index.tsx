@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import QRCode from 'react-qr-code';
 
-// 1. KUMPULAN INTERFACE UNTUK MENGGANTIKAN 'any'
 interface Ticket {
     id: number;
     seat_code: string;
@@ -58,12 +57,11 @@ interface Booking {
 }
 
 interface Props {
-    bookings: Booking[]; // <--- any[] diganti Booking[]
+    bookings: Booking[];
     midtransClientKey: string;
     midtransSnapUrl: string;
 }
 
-// Helper badge status
 const StatusBadge = ({ status }: { status: string }) => {
     switch (status) {
         case 'paid':
@@ -128,9 +126,8 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
         });
     };
 
-    // Fungsi Download QR di-UPGRADE nambah info Snack
+    // Unduh tiket sebagai gambar: judul film, QR, jadwal, kursi, dan snack
     const downloadQR = (booking: Booking) => {
-        // <--- any diganti Booking
         const svg = document.getElementById(`qr-${booking.booking_code}`);
         if (!svg) return;
 
@@ -140,51 +137,45 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
         const img = new Image();
 
         img.onload = () => {
-            // Tinggi canvas diperbesar kalau ada F&B biar muat
+            // Lebih tinggi bila ada snack
             const hasSnacks = booking.booking_products && booking.booking_products.length > 0;
             const extraHeight = hasSnacks && booking.booking_products ? booking.booking_products.length * 20 + 40 : 0;
             canvas.width = 400;
             canvas.height = 550 + extraHeight;
 
             if (ctx) {
-                // Background Putih full
                 ctx.fillStyle = 'white';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // Header Gelap
                 ctx.fillStyle = '#09090b';
                 ctx.fillRect(0, 0, canvas.width, 70);
 
-                // Teks Header
+                // Judul dan kode pesanan
                 ctx.fillStyle = '#dc2626';
                 ctx.font = '900 24px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('CINAPTIC TICKET', canvas.width / 2, 42);
 
-                // Teks Judul Film
                 ctx.fillStyle = '#09090b';
                 ctx.font = 'bold 22px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(booking.showtime.movie.title, canvas.width / 2, 110);
 
-                // Kode Order
                 ctx.fillStyle = '#71717a';
                 ctx.font = '14px monospace';
                 ctx.fillText(`ORDER ID: ${booking.booking_code}`, canvas.width / 2, 135);
 
-                // Gambar QR Code
                 const qrSize = 200;
                 const qrX = (canvas.width - qrSize) / 2;
                 const qrY = 160;
                 ctx.drawImage(img, qrX, qrY, qrSize, qrSize);
 
-                // Info Studio & Jadwal
                 ctx.textAlign = 'left';
                 const col1 = 50;
                 const col2 = 220;
                 let startY = 410;
 
-                // Baris 1: Tanggal & Waktu
+                // Tanggal dan jam
                 ctx.fillStyle = '#a1a1aa';
                 ctx.font = '12px sans-serif';
                 ctx.fillText('Tanggal', col1, startY);
@@ -197,7 +188,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
 
                 startY += 60;
 
-                // Baris 2: Studio & Kursi
+                // Studio dan kursi
                 ctx.fillStyle = '#a1a1aa';
                 ctx.font = '12px sans-serif';
                 ctx.fillText('Studio', col1, startY);
@@ -209,18 +200,17 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
 
                 ctx.fillStyle = '#dc2626';
                 ctx.font = '900 16px sans-serif';
-                const seats = booking.tickets.map((t) => t.seat_code).join(', '); // <--- any di (t: any) dihapus
+                const seats = booking.tickets.map((t) => t.seat_code).join(', ');
                 ctx.fillText(seats, col2, startY + 20);
 
-                // --- BAGIAN BARU: INFO F&B ---
+                // Snack
                 if (hasSnacks && booking.booking_products) {
                     startY += 50;
 
-                    // Garis pembatas
                     ctx.beginPath();
                     ctx.moveTo(col1, startY);
                     ctx.lineTo(canvas.width - 50, startY);
-                    ctx.strokeStyle = '#e4e4e7'; // zinc-200
+                    ctx.strokeStyle = '#e4e4e7';
                     ctx.stroke();
 
                     startY += 25;
@@ -233,15 +223,12 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                     ctx.font = 'bold 14px sans-serif';
 
                     booking.booking_products.forEach((bp) => {
-                        // <--- any di (bp: any) dihapus
-                        // Cek status F&B (opsional, bisa tampilin kalau 'unclaimed')
                         const statusClaim = bp.status === 'claimed' ? '(Sudah Diambil)' : '';
                         ctx.fillText(`${bp.quantity}x ${bp.product.name} ${statusClaim}`, col1, startY);
                         startY += 20;
                     });
                 }
 
-                // Convert & Download
                 const pngFile = canvas.toDataURL('image/png');
                 const downloadLink = document.createElement('a');
                 downloadLink.download = `Ticket-${booking.showtime.movie.title.replace(/\s+/g, '-')}-${booking.booking_code}.png`;
@@ -253,20 +240,18 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
         img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
     };
 
-    // State buat ngatur Modal Detail Tagihan
-    const [selectedBookingForDetail, setSelectedBookingForDetail] = useState<Booking | null>(null); // <--- any diganti Booking | null
+    const [selectedBookingForDetail, setSelectedBookingForDetail] = useState<Booking | null>(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
     const [enlargedBooking, setEnlargedBooking] = useState<Booking | null>(null);
 
     const openDetailModal = (booking: Booking) => {
-        // <--- any diganti Booking
         setSelectedBookingForDetail(booking);
         setIsDetailModalOpen(true);
     };
 
     const closeDetailModal = () => {
         setIsDetailModalOpen(false);
-        setTimeout(() => setSelectedBookingForDetail(null), 300); // Kasih delay dikit buat animasi nutup
+        setTimeout(() => setSelectedBookingForDetail(null), 300); // Tunggu animasi tutupnya selesai
     };
 
     return (
@@ -286,7 +271,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                 key={booking.id}
                                 className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:border-red-500 hover:shadow-md md:flex-row dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-red-500"
                             >
-                                {/* Kiri: Poster Film */}
+                                {/* Kiri: poster */}
                                 <div className="relative h-48 bg-gray-200 md:h-auto md:w-48 dark:bg-zinc-800">
                                     <img
                                         src={storageUrl(booking.showtime.movie.poster)}
@@ -296,7 +281,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                     />
                                 </div>
 
-                                {/* Tengah: Detail Tiket & F&B */}
+                                {/* Tengah: rincian tiket dan snack */}
                                 <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
                                     <div>
                                         <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row">
@@ -311,7 +296,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
 
                                                 {booking.status === 'paid' &&
                                                     booking.tickets?.length > 0 &&
-                                                    (booking.tickets.every((t) => t.status === 'used') ? ( // <--- any di (t: any) dihapus
+                                                    (booking.tickets.every((t) => t.status === 'used') ? (
                                                         <span className="rounded border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] font-bold tracking-wider text-gray-500 uppercase dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
                                                             Sudah Dipakai
                                                         </span>
@@ -343,52 +328,45 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                             <div>
                                                 <p className="text-xs font-medium text-gray-500 dark:text-zinc-400">Kursi</p>
                                                 <p className="text-sm font-black text-red-600">
-                                                    {booking.tickets.map((t) => t.seat_code).join(', ')} {/* <--- any di (t: any) dihapus */}
+                                                    {booking.tickets.map((t) => t.seat_code).join(', ')}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        {/* --- BAGIAN BARU: TAMPILAN SNACK DI UI --- */}
                                         {booking.booking_products && booking.booking_products.length > 0 && (
                                             <div className="mb-6 rounded-lg border border-gray-100 bg-gray-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
                                                 <p className="mb-2 text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
                                                     Pesanan F&B
                                                 </p>
                                                 <ul className="space-y-1">
-                                                    {booking.booking_products.map(
-                                                        (
-                                                            bp, // <--- any di (bp: any) dihapus
-                                                        ) => (
-                                                            <li key={bp.id} className="flex justify-between text-sm">
-                                                                <span className="font-semibold text-gray-700 dark:text-zinc-300">
-                                                                    {bp.quantity}x {bp.product.name}
+                                                    {booking.booking_products.map((bp) => (
+                                                        <li key={bp.id} className="flex justify-between text-sm">
+                                                            <span className="font-semibold text-gray-700 dark:text-zinc-300">
+                                                                {bp.quantity}x {bp.product.name}
+                                                            </span>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-gray-500 dark:text-zinc-500">
+                                                                    Rp {(bp.price * bp.quantity).toLocaleString('id-ID')}
                                                                 </span>
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="text-gray-500 dark:text-zinc-500">
-                                                                        Rp {(bp.price * bp.quantity).toLocaleString('id-ID')}
+                                                                {bp.status === 'claimed' ? (
+                                                                    <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] text-gray-600 dark:bg-zinc-800 dark:text-zinc-400">
+                                                                        Claimed
                                                                     </span>
-                                                                    {/* Tanda kecil kalau udah diambil atau belum */}
-                                                                    {bp.status === 'claimed' ? (
-                                                                        <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] text-gray-600 dark:bg-zinc-800 dark:text-zinc-400">
-                                                                            Claimed
-                                                                        </span>
-                                                                    ) : (
-                                                                        <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-600 dark:bg-red-900/30 dark:text-red-400">
-                                                                            Unclaimed
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            </li>
-                                                        ),
-                                                    )}
+                                                                ) : (
+                                                                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-600 dark:bg-red-900/30 dark:text-red-400">
+                                                                        Unclaimed
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </li>
+                                                    ))}
                                                 </ul>
                                             </div>
                                         )}
                                     </div>
 
-                                    {/* Footer Kartu (Total Harga & Tombol) */}
+                                    {/* Bawah: total dan tombol */}
                                     <div className="flex flex-col gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-end sm:justify-between dark:border-zinc-800">
-                                        {/* Total Harga & Link Detail */}
                                         <div>
                                             <p className="text-xs font-medium text-gray-500 dark:text-zinc-400">Total Pengeluaran</p>
                                             <div className="flex items-center gap-3">
@@ -404,9 +382,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                             </div>
                                         </div>
 
-                                        {/* Kumpulan Tombol Aksi */}
                                         <div className="flex items-center gap-2">
-                                            {/* Kalau status pending nampilin tombol bayar */}
                                             {booking.status === 'pending' &&
                                                 (booking.pay_before ? (
                                                     <>
@@ -426,7 +402,6 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                                     </span>
                                                 ))}
 
-                                            {/* Kalau lunas dan belum tayang, munculin tombol Tambah F&B */}
                                             {booking.status === 'paid' &&
                                                 new Date(`${booking.showtime.show_date}T${booking.showtime.end_time}`) > new Date() && (
                                                     <Link
@@ -440,7 +415,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                     </div>
                                 </div>
 
-                                {/* Kanan: TAMPILIN QR CODE DISINI KALAU LUNAS */}
+                                {/* Kanan: QR untuk tiket yang lunas */}
                                 {booking.status === 'paid' && (
                                     <div className="flex flex-col items-center justify-center border-t border-dashed border-gray-200 bg-gray-50 p-6 md:w-48 md:border-t-0 md:border-l dark:border-zinc-800 dark:bg-zinc-950">
                                         <button
@@ -481,7 +456,6 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                         ))}
                     </div>
                 ) : (
-                    // (Bagian Empty State)
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 py-24 dark:border-zinc-800 dark:bg-zinc-900/50">
                         <span className="mb-4 text-4xl text-gray-400 dark:text-zinc-600">🎟️</span>
                         <p className="text-lg font-medium text-gray-600 dark:text-zinc-400">Kamu belum punya riwayat pemesanan tiket.</p>
@@ -513,11 +487,10 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                 </DialogContent>
             </Dialog>
 
-            {/* --- MODAL DETAIL TAGIHAN --- */}
+            {/* Rincian tagihan */}
             {isDetailModalOpen && selectedBookingForDetail && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity">
                     <div className="animate-fade-in-up relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900">
-                        {/* Header Modal */}
                         <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-zinc-800">
                             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Rincian Tagihan</h3>
                             <button
@@ -528,11 +501,9 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                             </button>
                         </div>
 
-                        {/* Konten Modal */}
                         <div className="space-y-4 text-sm">
-                            {/* --- 1. RINCIAN ITEM (TIKET & F&B) --- */}
+                            {/* Tiket dan snack */}
                             <div className="space-y-3 border-b border-gray-100 pb-4 dark:border-zinc-800">
-                                {/* Baris Tiket */}
                                 <div className="flex items-start justify-between text-gray-700 dark:text-zinc-300">
                                     <div>
                                         <p className="font-semibold text-gray-900 dark:text-white">
@@ -549,27 +520,22 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                     </span>
                                 </div>
 
-                                {/* Baris F&B (Kalau ada) */}
                                 {selectedBookingForDetail.booking_products &&
                                     selectedBookingForDetail.booking_products.length > 0 &&
-                                    selectedBookingForDetail.booking_products.map(
-                                        (
-                                            bp, // <--- any di (bp: any) dihapus
-                                        ) => (
-                                            <div key={bp.id} className="flex items-start justify-between text-gray-700 dark:text-zinc-300">
-                                                <div>
-                                                    <p className="font-semibold text-gray-900 dark:text-white">{bp.product.name}</p>
-                                                    <p className="text-xs text-gray-500 dark:text-zinc-500">
-                                                        {bp.quantity}x Rp {Number(bp.price).toLocaleString('id-ID')}
-                                                    </p>
-                                                </div>
-                                                <span className="font-semibold">Rp {(bp.quantity * bp.price).toLocaleString('id-ID')}</span>
+                                    selectedBookingForDetail.booking_products.map((bp) => (
+                                        <div key={bp.id} className="flex items-start justify-between text-gray-700 dark:text-zinc-300">
+                                            <div>
+                                                <p className="font-semibold text-gray-900 dark:text-white">{bp.product.name}</p>
+                                                <p className="text-xs text-gray-500 dark:text-zinc-500">
+                                                    {bp.quantity}x Rp {Number(bp.price).toLocaleString('id-ID')}
+                                                </p>
                                             </div>
-                                        ),
-                                    )}
+                                            <span className="font-semibold">Rp {(bp.quantity * bp.price).toLocaleString('id-ID')}</span>
+                                        </div>
+                                    ))}
                             </div>
 
-                            {/* --- 2. SUBTOTAL & DISKON --- */}
+                            {/* Subtotal dan potongan */}
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between text-gray-600 dark:text-zinc-300">
                                     <span>Subtotal</span>
@@ -578,7 +544,6 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                     </span>
                                 </div>
 
-                                {/* Section Promo */}
                                 {Number(selectedBookingForDetail.discount_amount) > 0 && (
                                     <div className="flex items-start justify-between text-green-600 dark:text-green-500">
                                         <div className="flex flex-col">
@@ -595,7 +560,6 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                     </div>
                                 )}
 
-                                {/* Section Poin Digunakan */}
                                 {Number(selectedBookingForDetail.points_discount_amount) > 0 && (
                                     <div className="flex items-start justify-between text-yellow-600 dark:text-yellow-500">
                                         <div className="flex flex-col">
@@ -611,7 +575,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                 )}
                             </div>
 
-                            {/* --- 3. GRAND TOTAL --- */}
+                            {/* Total */}
                             <div className="mt-4 border-t border-dashed border-gray-200 pt-4 dark:border-zinc-700">
                                 <div className="flex items-center justify-between font-bold text-gray-900 dark:text-white">
                                     <span className="text-base">Total Pembayaran</span>
@@ -621,7 +585,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
                                 </div>
                             </div>
 
-                            {/* --- 4. BONUS POIN --- */}
+                            {/* Poin yang didapat */}
                             {selectedBookingForDetail.points_earned > 0 && selectedBookingForDetail.status === 'paid' && (
                                 <div className="mt-4 rounded-lg border border-yellow-100 bg-yellow-50 p-3 text-center dark:border-yellow-900/50 dark:bg-yellow-900/10">
                                     <p className="text-xs font-semibold text-yellow-600 dark:text-yellow-500">
@@ -638,7 +602,7 @@ export default function History({ bookings, midtransClientKey, midtransSnapUrl }
     );
 }
 
-// 2. DEFINE TIPE UNTUK MIDTRANS (MENGGANTIKAN window.snap: any)
+// Dari skrip Midtrans Snap
 interface SnapOptions {
     onSuccess?: (result: unknown) => void;
     onPending?: (result: unknown) => void;

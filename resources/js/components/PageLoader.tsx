@@ -4,7 +4,7 @@ import { Skeleton } from './Skeleton';
 export default function PageLoader() {
     const { url } = usePage();
 
-    // 1. SKELETON HOME (/)
+    // Beranda (/)
     if (url === '/') {
         return (
             <div className="w-full pb-16">
@@ -45,7 +45,7 @@ export default function PageLoader() {
         );
     }
 
-    // 2. SKELETON ALL MOVIES (/movies)
+    // Daftar film (/movies)
     if (url === '/movies') {
         return (
             <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8">
@@ -54,14 +54,14 @@ export default function PageLoader() {
                     <Skeleton className="h-5 w-80" />
                 </div>
 
-                {/* Date Strip Skeleton */}
+                {/* Pilihan tanggal */}
                 <div className="mb-10 flex gap-3 overflow-hidden border-b border-zinc-800 pb-8">
                     {[...Array(12)].map((_, i) => (
                         <Skeleton key={i} className="h-20 min-w-[80px] rounded-2xl" />
                     ))}
                 </div>
 
-                {/* Grid Poster */}
+                {/* Poster film */}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-5 xl:grid-cols-6">
                     {[...Array(12)].map((_, i) => (
                         <Skeleton key={i} className="aspect-[2/3] w-full rounded-md" />
@@ -71,27 +71,26 @@ export default function PageLoader() {
         );
     }
 
-    // 3. SKELETON HISTORY (/history)
+    // Riwayat (/history)
     if (url === '/history') {
         return (
             <div className="mx-auto max-w-4xl px-4 pt-10 pb-16">
                 {' '}
-                {/* max-w diperkecil biar fokus tengah */}
                 <div className="mb-12 space-y-3">
                     <Skeleton className="h-10 w-48" />
                     <Skeleton className="h-4 w-80" />
                 </div>
-                {/* Ticket Cards Stack */}
+                {/* Kartu tiket */}
                 <div className="flex flex-col items-center gap-6">
                     {[...Array(3)].map((_, i) => (
                         <div
                             key={i}
                             className="flex w-full max-w-3xl flex-col gap-6 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4 md:flex-row"
                         >
-                            {/* Poster area */}
+                            {/* Poster */}
                             <Skeleton className="aspect-[2/3] w-full rounded-xl md:w-[180px]" />
 
-                            {/* Info area */}
+                            {/* Rincian tiket */}
                             <div className="flex flex-1 flex-col justify-between space-y-4 py-2">
                                 <div className="space-y-3">
                                     <Skeleton className="h-4 w-32" />
@@ -108,7 +107,7 @@ export default function PageLoader() {
                                 <Skeleton className="h-10 w-32" />
                             </div>
 
-                            {/* QR Section */}
+                            {/* QR */}
                             <div className="hidden w-[160px] flex-col items-center justify-center border-l border-zinc-800 pl-6 md:flex">
                                 <Skeleton className="h-28 w-28 rounded-lg" />
                                 <Skeleton className="mt-4 h-8 w-full rounded-md" />
@@ -120,7 +119,7 @@ export default function PageLoader() {
         );
     }
 
-    // 4. SKELETON DETAIL FILM (/movies/slug)
+    // Detail film (/movies/slug)
     if (url.startsWith('/movies/') && url !== '/movies') {
         return (
             <div className="w-full pb-16">
@@ -144,18 +143,18 @@ export default function PageLoader() {
         );
     }
 
-    // 5. BOOKING PAGE (/booking/1)
+    // Pilih kursi (/booking/1)
     if (url.startsWith('/booking/')) {
         return (
             <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr,400px]">
-                    {/* Left: Cinema Screen Area */}
+                    {/* Kiri: layar dan kursi */}
                     <div className="flex flex-col items-center rounded-3xl border border-zinc-800 bg-zinc-900/20 p-8">
-                        <Skeleton className="mb-4 h-6 w-40" /> {/* Title Layar Bioskop */}
-                        <Skeleton className="mb-20 h-4 w-3/4 rounded-full" /> {/* Cinema Screen Curve */}
+                        <Skeleton className="mb-4 h-6 w-40" />
+                        <Skeleton className="mb-20 h-4 w-3/4 rounded-full" />
                         <div className="grid grid-cols-10 gap-2">
                             {' '}
-                            {/* Seat Grid */}
+                            {/* Kursi */}
                             {[...Array(50)].map((_, i) => (
                                 <Skeleton key={i} className="h-8 w-8 rounded-md" />
                             ))}
@@ -166,7 +165,7 @@ export default function PageLoader() {
                             ))}
                         </div>
                     </div>
-                    {/* Right: Booking Summary */}
+                    {/* Kanan: ringkasan pesanan */}
                     <div className="space-y-8 rounded-3xl border border-zinc-800 bg-zinc-900/50 p-6">
                         <Skeleton className="h-8 w-48" />
                         <div className="space-y-4">
@@ -184,18 +183,18 @@ export default function PageLoader() {
         );
     }
 
-    // 6. SKELETON KATALOG F&B (/snacks)
+    // Katalog F&B (/snacks)
     if (url === '/snacks') {
         return (
             <div className="w-full pb-16">
-                {/* Hero Section */}
+                {/* Bagian atas */}
                 <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
                     <div className="relative z-10 flex w-full max-w-4xl flex-col items-center px-4 text-center">
                         <Skeleton className="mb-4 h-12 w-3/4 max-w-[500px] md:h-16 lg:h-20" />
                         <Skeleton className="mb-8 h-5 w-4/5 max-w-[600px]" />
                     </div>
                 </section>
-                {/* Katalog Grid */}
+                {/* Katalog */}
                 <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
                     {[...Array(2)].map((_, i) => (
                         <div key={i} className="mb-16">
@@ -222,11 +221,11 @@ export default function PageLoader() {
         );
     }
 
-    // 7. SKELETON POSTS INDEX (/posts)
+    // Daftar artikel (/posts)
     if (url === '/posts') {
         return (
             <div className="w-full pb-16">
-                {/* Hero Section */}
+                {/* Bagian atas */}
                 <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
                     <div className="relative z-10 flex w-full max-w-4xl flex-col items-center px-4 text-center">
                         <Skeleton className="mb-4 h-12 w-3/4 max-w-[500px] md:h-16 lg:h-20" />
@@ -234,7 +233,7 @@ export default function PageLoader() {
                     </div>
                 </section>
                 <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
-                    {/* Filter & Search Bar */}
+                    {/* Saringan dan pencarian */}
                     <div className="mb-12 flex flex-col items-center justify-between gap-6 md:flex-row">
                         <div className="flex w-full gap-2 overflow-hidden sm:w-auto">
                             {[...Array(3)].map((_, i) => (
@@ -243,7 +242,7 @@ export default function PageLoader() {
                         </div>
                         <Skeleton className="h-12 w-full rounded-xl md:w-80" />
                     </div>
-                    {/* Grid Artikel */}
+                    {/* Artikel */}
                     <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {[...Array(8)].map((_, i) => (
                             <div
@@ -268,11 +267,11 @@ export default function PageLoader() {
         );
     }
 
-    // 8. SKELETON DETAIL POST (/posts/slug)
+    // Isi artikel (/posts/slug)
     if (url.startsWith('/posts/') && url !== '/posts') {
         return (
             <div className="mx-auto max-w-7xl px-4 pt-32 pb-20 lg:px-8">
-                {/* Artikel Utama */}
+                {/* Artikel utama */}
                 <article className="mx-auto max-w-4xl pb-12">
                     <div className="mb-8 flex flex-col items-center text-center">
                         <Skeleton className="mb-4 h-6 w-20 rounded" />
@@ -281,7 +280,7 @@ export default function PageLoader() {
                     </div>
                     <Skeleton className="mb-12 aspect-video w-full rounded-2xl" />
 
-                    {/* Konten Text */}
+                    {/* Isi */}
                     <div className="space-y-4">
                         {[...Array(6)].map((_, i) => (
                             <Skeleton key={i} className={`h-4 ${i % 2 === 0 ? 'w-full' : 'w-5/6'}`} />
@@ -292,7 +291,7 @@ export default function PageLoader() {
                         ))}
                     </div>
 
-                    {/* Action Bar */}
+                    {/* Tombol aksi */}
                     <div className="mt-16 flex items-center justify-between border-y border-zinc-200 py-6 dark:border-zinc-800">
                         <div className="flex gap-4">
                             <Skeleton className="h-10 w-28 rounded-full" />
@@ -302,7 +301,7 @@ export default function PageLoader() {
                     </div>
                 </article>
 
-                {/* Komentar & Artikel Terkait */}
+                {/* Komentar dan artikel terkait */}
                 <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
                         <Skeleton className="mb-8 h-8 w-40" />
@@ -336,7 +335,7 @@ export default function PageLoader() {
         );
     }
 
-    // DEFAULT SKELETON
+    // Halaman lainnya
     return (
         <div className="mx-auto max-w-7xl space-y-10 px-4 pt-8 pb-16 lg:px-8">
             <div className="space-y-3">

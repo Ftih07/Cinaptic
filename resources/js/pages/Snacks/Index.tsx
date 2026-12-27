@@ -1,9 +1,8 @@
 import MainLayout from '@/layouts/MainLayout';
 import { showNoImage, storageUrl } from '@/lib/display';
+import { Product, ProductCategory } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
-// Pastikan kamu sudah buat interface untuk ProductCategory dan Product di '@/types'
-import { Product, ProductCategory } from '@/types';
 
 interface Props {
     categories: ProductCategory[];
@@ -23,7 +22,7 @@ export default function SnackIndex({ categories = [] }: Props) {
     };
 
     const handleRedirectToMovies = () => {
-        router.visit(route('movies.index')); // Sesuaikan dengan nama route halaman list film kamu
+        router.visit(route('movies.index'));
     };
 
     const pageTitle = 'Katalog F&B (Camilan & Minuman)';
@@ -36,16 +35,13 @@ export default function SnackIndex({ categories = [] }: Props) {
                 <meta name="description" content={pageDesc} head-key="description" />
             </Head>
 
-            {/* HERO SECTION ALA MOVIE DETAIL */}
+            {/* Bagian atas */}
             <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
-                {/* Background Image */}
                 <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat opacity-40 dark:opacity-50"></div>
 
-                {/* Overlay Gradients */}
                 <div className="absolute inset-0 bg-gradient-to-b from-gray-50/80 via-gray-50/60 to-gray-50 dark:from-black/80 dark:via-black/60 dark:to-zinc-950"></div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-gray-50 via-gray-50/80 to-transparent dark:from-zinc-950 dark:via-zinc-950/80"></div>
 
-                {/* Konten Text Slogan */}
                 <div className="relative z-10 flex flex-col items-center px-4 text-center">
                     <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-gray-900 drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl dark:text-white">
                         Cinaptic
@@ -58,7 +54,7 @@ export default function SnackIndex({ categories = [] }: Props) {
                 </div>
             </section>
 
-            {/* KATALOG SECTION */}
+            {/* Katalog */}
             <section className="mx-auto min-h-screen max-w-7xl px-4 py-12 lg:px-8">
                 {categories.length > 0 ? (
                     categories.map((category) => (
@@ -100,7 +96,7 @@ export default function SnackIndex({ categories = [] }: Props) {
                 )}
             </section>
 
-            {/* MODAL DETAIL PRODUK */}
+            {/* Rincian produk */}
             {selectedProduct && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
                     <div className="animate-in fade-in zoom-in w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl duration-200 dark:border-zinc-800 dark:bg-zinc-900">
@@ -111,7 +107,6 @@ export default function SnackIndex({ categories = [] }: Props) {
                                 className="h-full w-full object-cover"
                                 onError={showNoImage}
                             />
-                            {/* Close Button Top Right */}
                             <button
                                 onClick={() => setSelectedProduct(null)}
                                 className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition hover:bg-black/70"
@@ -149,7 +144,7 @@ export default function SnackIndex({ categories = [] }: Props) {
                 </div>
             )}
 
-            {/* MODAL WARNING WAKTU KLIK BELI */}
+            {/* Penjelasan bahwa snack dibeli bersama tiket */}
             {showWarning && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
                     <div className="animate-in fade-in zoom-in w-full max-w-sm overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-2xl duration-200 dark:border-zinc-800 dark:bg-zinc-900">

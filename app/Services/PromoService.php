@@ -32,12 +32,11 @@ class PromoService
         $bestPromoName = null;
         $maxDiscountAmount = 0;
 
-        // --- 1. CEK PROMO MANUAL (YANG DI-INPUT USER) ---
+        // Kode yang dimasukkan pembeli
         if ($promoCode) {
             $manualPromo = Promo::available()->where('code', $promoCode)->with('rules')->first();
 
             if ($manualPromo) {
-                // Panggil method helper evaluatePromo
                 $check = $this->evaluatePromo($manualPromo, $subtotal, $ticketQty, $showtime);
                 if ($check['isValid']) {
                     $maxDiscountAmount = $check['discountAmount'];
@@ -53,14 +52,12 @@ class PromoService
             }
         }
 
-        // --- 2. CEK PROMO AUTO-APPLY (TANPA KODE) ---
-        // Ini yang bikin "Diskon Sultan" bisa jalan otomatis
+        // Promo otomatis dipakai bila potongannya lebih besar daripada kodenya
         $autoPromos = Promo::available()->whereNull('code')->with('rules')->get();
 
         foreach ($autoPromos as $autoPromo) {
             $check = $this->evaluatePromo($autoPromo, $subtotal, $ticketQty, $showtime);
 
-            // Kalau promo auto ini valid dan diskonnya lebih gede dari promo manual, pakai ini.
             if ($check['isValid'] && $check['discountAmount'] > $maxDiscountAmount) {
                 $maxDiscountAmount = $check['discountAmount'];
                 $bestPromoId = $autoPromo->id;
@@ -68,11 +65,10 @@ class PromoService
             }
         }
 
-        // --- SET HASIL DISKON TERBAIK ---
         $discountAmount = $maxDiscountAmount;
         $promoId = $bestPromoId;
 
-        // --- 3. KALKULASI PENGGUNAAN POIN ---
+        // Poin
         $pointsUsed = 0;
         $pointsHeld = 0;
         if ($usePoints) {
@@ -91,7 +87,6 @@ class PromoService
             }
         }
 
-        // --- 4. KALKULASI GRAND TOTAL & POIN EARNED ---
         $totalAmount = (int) max(0, $subtotal - $discountAmount - $pointsDiscount);
         $pointsEarned = intdiv($totalAmount, 50000);
 
@@ -139,8 +134,7 @@ class PromoService
     }
 
     /**
-     * HELPER FUNCTION: Untuk mengevaluasi rules dan menghitung nominal diskon
-     * (Semua logika pengecekan rule termasuk specific_day ada di sini)
+     * Periksa semua syarat promo, lalu hitung potongannya.
      */
     private function evaluatePromo(Promo $promo, float $subtotal, int $ticketQty, ?Showtime $showtime): array
     {
@@ -150,15 +144,12 @@ class PromoService
             if (! in_array($rule->rule_type, self::SUPPORTED_RULES, true)) {
                 $isValid = false;
             }
-            // Cek Minimal Belanja
             if ($rule->rule_type === 'min_purchase_amount' && $subtotal < $rule->rule_value) {
                 $isValid = false;
             }
-            // Cek Minimal Jumlah Tiket
             if ($rule->rule_type === 'min_ticket_qty' && $ticketQty < $rule->rule_value) {
                 $isValid = false;
             }
-            // Cek Hari Tertentu (specific_day)
             if ($rule->rule_type === 'specific_day') {
                 $today = now()->format('l');
                 if (strtolower($today) !== strtolower($rule->rule_value)) {

@@ -23,7 +23,7 @@ class BookingsTable
                     ->label('Kode Booking')
                     ->searchable()
                     ->weight('bold')
-                    ->copyable() // Biar admin gampang nge-copy kode booking kalau ada komplain
+                    ->copyable()
                     ->copyMessage('Kode disalin!')
                     ->icon('heroicon-o-ticket'),
 
@@ -36,7 +36,7 @@ class BookingsTable
                     ->label('Film')
                     ->searchable()
                     ->sortable()
-                    ->description(fn(Booking $record): string => \Carbon\Carbon::parse($record->showtime->show_date)->format('d M Y') . ' | ' . \Carbon\Carbon::parse($record->showtime->start_time)->format('H:i')), // Nampilin jadwal tayang kecil di bawah judul film
+                    ->description(fn(Booking $record): string => \Carbon\Carbon::parse($record->showtime->show_date)->format('d M Y') . ' | ' . \Carbon\Carbon::parse($record->showtime->start_time)->format('H:i')),
 
                 TextColumn::make('total_amount')
                     ->label('Total')
@@ -59,14 +59,14 @@ class BookingsTable
                 TextColumn::make('payment_type')
                     ->label('Pembayaran')
                     ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true), // Disembunyikan secara default biar tabel nggak kepanjangan
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('created_at')
                     ->label('Waktu Transaksi')
                     ->dateTime('d M Y, H:i')
                     ->sortable(),
             ])
-            ->defaultSort('created_at', 'desc') // Wajib: Booking terbaru selalu muncul di atas!
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options([
                     'pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed', 'expired' => 'Expired', 'canceled' => 'Canceled',
@@ -82,7 +82,7 @@ class BookingsTable
                     ->modalDescription('Aksi ini akan mengubah status menjadi Paid dan memicu penambahan poin pelanggan. Yakin?')
                     ->visible(fn(Booking $record) => $record->status === 'pending')
                     ->action(function (Booking $record) {
-                        // Cukup update statusnya aja, Model Booking otomatis manggil applyPointTransactions!
+                        // Poin dan kuota promo diurus event di model Booking
                         $conflicts = app(BookingPaymentService::class)->markPaid($record);
 
                         if ($conflicts->isNotEmpty()) {

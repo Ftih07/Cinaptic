@@ -123,6 +123,7 @@ Butir 1-31, 40, 41, dan 43, uji *hosting*, dan *deploy* pertama selesai pada 25 
 - [x] 58. (tambahan) Tutup penjualan tiket 30 menit setelah film mulai, tampilkan pesan galat, perbaiki total Rp0, pratinjau tautan, dan judul tab, perbesar QR tiket, sediakan gambar pengganti sendiri, saring daftar jadwal di panel, tolak SVG, dan bereskan galat TypeScript (Internal B-06, B-14, sebagian B-16, B-17, dan S-20)
 - [x] 59. (tambahan) Tolak pilihan kursi yang menyisakan satu kursi kosong terjepit, karena kursi seperti itu sulit terjual
 - [x] 60. (tambahan) Beri setiap studio demo denah yang berbeda dengan lorong, dan dudukkan rombongan fiktif berdampingan. Situs yang sudah berjalan ikut diperbarui oleh `cinaptic:demo-daily`
+- [x] 61. (1 jam) Rapikan komentar kode Maret 2026 tanpa mengubah cara kerjanya, dan lengkapi deklarasi alat AI di README
 
 ### Sabtu 2 Januari
 
@@ -145,7 +146,7 @@ Butir 1-31, 40, 41, dan 43, uji *hosting*, dan *deploy* pertama selesai pada 25 
 
 - [ ] Tanpa commit (1 jam): dampingi perekaman video dan siapkan data demonya
 - [ ] Tanpa commit (0,5 jam): pemeriksaan terakhir proposal
-- [ ] Tanpa commit (0,5 jam): Surat Pernyataan Orisinalitas bertanda tangan dan bermeterai, termasuk deklarasi alat AI; maksimal 2 MB
+- [ ] Tanpa commit (0,5 jam): Surat Pernyataan Orisinalitas bertanda tangan dan bermeterai, termasuk deklarasi alat AI yang isinya sama dengan README (chatbot untuk kode Maret, Claude Code sejak Desember); maksimal 2 MB
 
 ### Rabu 6 Januari: pengumpulan
 

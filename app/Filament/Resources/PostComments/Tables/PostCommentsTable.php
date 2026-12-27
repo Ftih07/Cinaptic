@@ -39,18 +39,14 @@ class PostCommentsTable
                     ->label('Isi Komentar')
                     ->searchable()
                     ->limit(40)
-                    // Kasih indikator kalau ini balasan (reply)
                     ->description(fn(PostComment $record) => $record->parent_id ? '↳ Membalas komentar...' : ''),
 
                 ToggleColumn::make('is_approved')
                     ->label('Approved / Tampil')
                     ->updateStateUsing(function ($record, $state) {
-
-                        // Kalau admin mencoba menyalakan toggle (True)
                         if ($state === true) {
-                            // Cek apakah ini adalah komentar balasan
                             if ($record->parent_id !== null) {
-                                // Cek apakah komentar UTAMANYA masih mati
+                                // Balasan tidak boleh tampil selama komentar utamanya disembunyikan
                                 if (!$record->parent->is_approved) {
                                     \Filament\Notifications\Notification::make()
                                         ->title('Ditolak Sistem!')
@@ -58,7 +54,7 @@ class PostCommentsTable
                                         ->danger()
                                         ->send();
 
-                                    return false; // Batalkan, kembalikan ke Off
+                                    return false;
                                 }
                             }
                         }
@@ -79,7 +75,7 @@ class PostCommentsTable
                     ->falseLabel('Belum Approved'),
             ])
             ->recordActions([
-                ViewAction::make()->modalWidth('lg'), // Pop-up ukuran gede dikit biar enak baca komen
+                ViewAction::make()->modalWidth('lg'),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

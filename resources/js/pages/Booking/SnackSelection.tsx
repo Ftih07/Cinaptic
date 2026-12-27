@@ -8,7 +8,6 @@ import axios, { AxiosError } from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
-// 2. Perbaiki Props (hilangkan any pada movie, studio, dan activePromos)
 interface Props {
     showtime: Showtime & {
         movie: { title: string };
@@ -16,7 +15,7 @@ interface Props {
     };
     selectedSeats: string[];
     categories: ProductCategory[];
-    activePromos: Promo[]; // <--- Ubah any[] jadi Promo[]
+    activePromos: Promo[];
     maxSnackQuantity: number;
     midtransClientKey: string;
     midtransSnapUrl: string;
@@ -27,18 +26,16 @@ interface CartItem {
     quantity: number;
 }
 
-// 3. Buat interface untuk Props Inertia biar auth-nya nggak 'any'
 interface SharedProps extends PageProps {
     auth: {
         user: {
             id: number;
             name: string;
-            point_balance: number; // Dibutuhkan di baris 260
+            point_balance: number;
         } | null;
     };
 }
 
-// 4. Interface untuk response kalkulasi (opsional tapi bagus buat typing)
 interface CalculationResponse {
     subtotal: number | null; // null sebelum hitungan pertama dari server
     discount_amount: number;
@@ -49,7 +46,6 @@ interface CalculationResponse {
     points_earned: number;
 }
 
-// --- ERROR RESPONSE TYPE DARI AXIOS ---
 interface ErrorResponse {
     message: string;
 }
@@ -67,13 +63,11 @@ export default function SnackSelection({
     const [cart, setCart] = useState<CartItem[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
 
-    // --- STATE BARU UNTUK PROMO & POIN ---
     const [promoCode, setPromoCode] = useState('');
     const [usePoints, setUsePoints] = useState(false);
     const [calcError, setCalcError] = useState('');
     const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
 
-    // State untuk nyimpen hasil kalkulasi dari backend
     const [calculation, setCalculation] = useState<CalculationResponse>({
         subtotal: null,
         discount_amount: 0,
@@ -82,7 +76,6 @@ export default function SnackSelection({
         points_earned: 0,
     });
 
-    // 1. Inject Script Midtrans Snap ke Body
     useEffect(() => {
         const scriptTag = document.createElement('script');
         scriptTag.src = midtransSnapUrl;
@@ -98,7 +91,6 @@ export default function SnackSelection({
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
     };
 
-    // --- LOGIC KERANJANG (CART) ---
     const addToCart = (product: Product) => {
         setCart((prevCart) => {
             const existingItem = prevCart.find((item) => item.product.id === product.id);
@@ -126,12 +118,10 @@ export default function SnackSelection({
         return item ? item.quantity : 0;
     };
 
-    // --- KALKULASI TOTAL HARGA DASAR ---
     const seatsTotal = selectedSeats.length * showtime.price;
     const snacksTotal = cart.reduce((total, item) => total + item.product.price * item.quantity, 0);
     const baseSubtotal = seatsTotal + snacksTotal;
 
-    // --- FETCH KALKULASI PROMO/POIN KE BACKEND ---
     const fetchCalculation = useCallback(async () => {
         try {
             const snacksPayload = cart.map((item) => ({
@@ -149,11 +139,10 @@ export default function SnackSelection({
             setCalculation(res.data);
             setCalcError('');
         } catch (error) {
-            // 5. Hapus :any di sini
-            const axiosError = error as AxiosError<ErrorResponse>; // Casting ke AxiosError biar aman dari Linter
+            const axiosError = error as AxiosError<ErrorResponse>;
             setCalcError(axiosError.response?.data?.message || 'Gagal menghitung promo');
 
-            // Reset kalkulasi ke harga dasar kalau error promo
+            // Kode promo ditolak: tampilkan harga tanpa promo
             setCalculation((prev) => ({
                 ...prev,
                 subtotal: baseSubtotal,
@@ -163,16 +152,14 @@ export default function SnackSelection({
         }
     }, [cart, selectedSeats, promoCode, usePoints, showtime.id, baseSubtotal]);
 
-    // Trigger hitung ulang tiap kali ada perubahan di keranjang, input promo, atau toggle poin
     useEffect(() => {
-        // Pake setTimeout biar gak spam request backend pas ngetik kode promo
+        // Tunggu sebentar supaya tidak mengirim permintaan di setiap huruf kode promo
         const delay = setTimeout(() => {
             fetchCalculation();
         }, 500);
         return () => clearTimeout(delay);
     }, [fetchCalculation]);
 
-    // --- LOGIKA CHECKOUT & MIDTRANS ---
     const handleCheckout = async () => {
         setIsProcessing(true);
         try {
@@ -181,7 +168,6 @@ export default function SnackSelection({
                 quantity: item.quantity,
             }));
 
-            // Tambahkan interface untuk response checkout
             const response = await axios.post<{ redirect?: string; snap_token: string; booking_id: number }>(route('booking.checkout', showtime.id), {
                 seats: selectedSeats,
                 snacks: snacksPayload.length > 0 ? snacksPayload : null,
@@ -189,7 +175,7 @@ export default function SnackSelection({
                 use_points: usePoints,
             });
 
-            // Bypass Midtrans kalau tagihannya Rp 0 (gara-gara diskon full)
+            // Total Rp0 langsung lunas tanpa Midtrans
             if (response.data.redirect) {
                 router.visit(response.data.redirect);
                 return;
@@ -201,7 +187,6 @@ export default function SnackSelection({
                 router.visit(route('history.index'));
             };
 
-            // Panggil pop-up Midtrans (Kita abaikan tipe window sementara buat Midtrans karena itu external library)
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (window as any).snap.pay(response.data.snap_token, {
                 onSuccess: finish,
@@ -210,7 +195,6 @@ export default function SnackSelection({
                 onClose: finish,
             });
         } catch (error) {
-            // 6. Hapus :any di sini
             console.error('Gagal checkout', error);
             const axiosError = error as AxiosError<ErrorResponse>;
             toast.error(axiosError.response?.data?.message || 'Terjadi kesalahan saat memproses pesanan.');
@@ -226,11 +210,9 @@ export default function SnackSelection({
 
     return (
         <MainLayout>
-            {/* ... SISA UI KAMU DI BAWAH SINI TIDAK ADA YANG DIUBAH ... */}
             <Head title={`Pilih F&B | ${showtime.movie.title}`} />
 
             <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-                {/* Header Navigasi Step */}
                 <div className="mb-8 flex items-center gap-2 text-sm font-bold text-gray-500 dark:text-zinc-500">
                     <button onClick={() => window.history.back()} className="transition hover:text-white">
                         Pilih Kursi
@@ -242,7 +224,7 @@ export default function SnackSelection({
                 </div>
 
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                    {/* KIRI: KATALOG MENU F&B */}
+                    {/* Kiri: katalog F&B */}
                     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8 lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-900">
                         <div className="mb-8 flex items-center justify-between">
                             <div className="flex items-center gap-3">
@@ -281,7 +263,6 @@ export default function SnackSelection({
                                                             </p>
                                                         </div>
 
-                                                        {/* Kontrol QTY */}
                                                         <div className="mt-4">
                                                             {qty > 0 ? (
                                                                 <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-1 dark:border-red-900/50 dark:bg-red-900/20">
@@ -321,11 +302,11 @@ export default function SnackSelection({
                         )}
                     </div>
 
-                    {/* KANAN: BOOKING SUMMARY (GABUNGAN TIKET + SNACK + PROMO) */}
+                    {/* Kanan: ringkasan pesanan */}
                     <div className="sticky top-24 h-fit rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8 dark:border-zinc-800 dark:bg-zinc-900">
                         <h3 className="mb-6 text-xl font-bold text-gray-900 dark:text-white">Order Summary</h3>
 
-                        {/* Rincian Tiket Film */}
+                        {/* Tiket */}
                         <div className="mb-4 space-y-3 border-b border-gray-100 pb-4 dark:border-zinc-800">
                             <div>
                                 <p className="text-xs font-medium text-gray-500 dark:text-zinc-400">Film</p>
@@ -343,7 +324,7 @@ export default function SnackSelection({
                             </div>
                         </div>
 
-                        {/* Rincian Snack */}
+                        {/* Snack */}
                         <div className="mb-6 border-b border-gray-100 pb-6 dark:border-zinc-800">
                             <p className="mb-3 text-sm font-semibold text-gray-600 dark:text-zinc-300">F&B Add-ons</p>
                             {cart.length > 0 ? (
@@ -368,9 +349,8 @@ export default function SnackSelection({
                             )}
                         </div>
 
-                        {/* --- SEKSI PROMO & POIN --- */}
+                        {/* Promo dan poin */}
                         <div className="mb-6 space-y-4 border-b border-gray-100 pb-6 dark:border-zinc-800">
-                            {/* Input Promo */}
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-gray-600 dark:text-zinc-300">Punya Kode Promo?</label>
                                 <div className="flex gap-2">
@@ -381,7 +361,6 @@ export default function SnackSelection({
                                         placeholder="Masukkan Kode"
                                         className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm uppercase focus:border-red-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                     />
-                                    {/* Tombol Clear Promo kalau ada isinya */}
                                     {promoCode && (
                                         <button
                                             onClick={() => setPromoCode('')}
@@ -393,7 +372,6 @@ export default function SnackSelection({
                                 </div>
                                 {calcError && <p className="mt-1 text-xs text-red-500">{calcError}</p>}
 
-                                {/* Tombol Buka Modal Promo (NEW) */}
                                 <button
                                     onClick={() => setIsPromoModalOpen(true)}
                                     className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-red-300 bg-red-50 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-500 dark:hover:bg-red-900/20"
@@ -402,7 +380,6 @@ export default function SnackSelection({
                                 </button>
                             </div>
 
-                            {/* Toggle Points */}
                             <div className="flex items-center justify-between rounded-lg bg-gray-50 p-3 dark:bg-zinc-800/50">
                                 <div>
                                     <p className="text-sm font-semibold text-gray-900 dark:text-white">Gunakan Poin</p>
@@ -426,7 +403,7 @@ export default function SnackSelection({
                             </div>
                         </div>
 
-                        {/* --- RANGKUMAN BIAYA --- */}
+                        {/* Rincian biaya */}
                         <div className="mb-8 space-y-2">
                             <div className="flex justify-between text-sm text-gray-600 dark:text-zinc-400">
                                 <span>Subtotal</span>
@@ -469,7 +446,6 @@ export default function SnackSelection({
                                 {isProcessing ? 'Memproses...' : 'Checkout & Bayar'}
                             </button>
 
-                            {/* Tombol Skip jika user belum milih F&B sama sekali */}
                             {cart.length === 0 && !isProcessing && (
                                 <button
                                     onClick={handleCheckout}
@@ -483,14 +459,13 @@ export default function SnackSelection({
                 </div>
             </div>
 
-            {/* Render Modal Promo di sini */}
             <PromoModal
                 isOpen={isPromoModalOpen}
                 onClose={() => setIsPromoModalOpen(false)}
-                promos={activePromos} // <--- CUKUP SEPERTI INI, HAPUS 'as any'
+                promos={activePromos}
                 onSelectPromo={(code: string) => {
-                    setPromoCode(code); // Set inputan promo
-                    setIsPromoModalOpen(false); // Langsung tutup modal otomatis
+                    setPromoCode(code);
+                    setIsPromoModalOpen(false);
                 }}
             />
         </MainLayout>

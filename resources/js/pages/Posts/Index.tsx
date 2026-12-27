@@ -14,18 +14,16 @@ interface Post {
     published_at: string;
 }
 
-// 1. Tambahkan Interface khusus untuk Link Pagination Laravel
 interface PaginationLink {
     url: string | null;
     label: string;
     active: boolean;
 }
 
-// 2. Gunakan PaginationLink untuk menggantikan any[]
 interface Props {
     posts: {
         data: Post[];
-        links: PaginationLink[]; // <--- UBAH DI SINI
+        links: PaginationLink[];
     };
     filters: {
         type: string;
@@ -34,11 +32,9 @@ interface Props {
 }
 
 export default function Index({ posts, filters: initialFilters }: Props) {
-    // State untuk menyimpan nilai inputan
     const [searchQuery, setSearchQuery] = useState(initialFilters.search);
     const [typeFilter, setTypeFilter] = useState(initialFilters.type);
 
-    // Fungsi untuk memicu pencarian ke backend
     const applyFilters = (newType?: string) => {
         const selectedType = newType !== undefined ? newType : typeFilter;
 
@@ -46,20 +42,18 @@ export default function Index({ posts, filters: initialFilters }: Props) {
             route('posts.index'),
             {
                 search: searchQuery,
-                type: selectedType === 'all' ? undefined : selectedType, // Kalau 'all', hilangkan dari URL
+                type: selectedType === 'all' ? undefined : selectedType,
             },
             { preserveState: true, replace: true },
         );
     };
 
-    // Fungsi khusus kalau user menekan tombol 'Enter' di kolom search
     const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
             applyFilters();
         }
     };
 
-    // Fungsi kalau tombol Tab/Pill Filter diklik
     const handleTypeClick = (type: string) => {
         setTypeFilter(type);
         applyFilters(type);
@@ -75,16 +69,13 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                 <meta name="description" content={pageDesc} head-key="description" />
             </Head>
 
-            {/* Generic CTA Hero Section */}
+            {/* Bagian atas */}
             <section className="relative flex w-full items-center justify-center overflow-hidden bg-gray-50 py-20 md:py-32 lg:h-[70vh] dark:bg-black">
-                {/* Background Image */}
                 <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1513106580091-1d82408b8cd6?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat opacity-40 dark:opacity-50"></div>
 
-                {/* Overlay Gradients */}
                 <div className="absolute inset-0 bg-gradient-to-b from-gray-50/80 via-gray-50/60 to-gray-50 dark:from-black/80 dark:via-black/60 dark:to-zinc-950"></div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-gray-50 via-gray-50/80 to-transparent dark:from-zinc-950 dark:via-zinc-950/80"></div>
 
-                {/* Konten Text Slogan */}
                 <div className="relative z-10 flex flex-col items-center px-4 text-center">
                     <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-gray-900 drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl dark:text-white">
                         Cinaptic
@@ -98,9 +89,8 @@ export default function Index({ posts, filters: initialFilters }: Props) {
             </section>
 
             <div className="mx-auto max-w-7xl px-4 lg:px-8">
-                {/* 🔍 FILTER & SEARCH BAR SECTION */}
+                {/* Saringan dan pencarian */}
                 <div className="mb-12 flex flex-col items-center justify-between gap-6 md:flex-row">
-                    {/* Tabs Kategori (All, Article, Promo) */}
                     <div className="flex w-full space-x-2 overflow-x-auto rounded-xl bg-gray-100 p-1.5 sm:w-auto dark:bg-zinc-900/80">
                         {[
                             { value: 'all', label: 'All Posts' },
@@ -121,7 +111,6 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                         ))}
                     </div>
 
-                    {/* Search Bar & Button */}
                     <div className="flex w-full items-center gap-2 md:w-auto">
                         <div className="relative w-full md:w-80">
                             <input
@@ -150,7 +139,6 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                             </div>
                         </div>
 
-                        {/* Tombol Search Tambahan */}
                         <button
                             onClick={() => applyFilters()}
                             className="hidden rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-red-700 active:scale-95 md:block"
@@ -160,7 +148,7 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                     </div>
                 </div>
 
-                {/* 📰 GRID ARTIKEL */}
+                {/* Daftar artikel */}
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {posts.data.map((post) => (
                         <Link
@@ -168,7 +156,6 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                             href={route('posts.show', post.slug)}
                             className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-red-500/5 dark:border-zinc-800 dark:bg-zinc-900/80"
                         >
-                            {/* Desain Card disamakan dengan Home.tsx */}
                             <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-zinc-800">
                                 <img
                                     src={storageUrl(post.thumbnail)}
@@ -219,8 +206,7 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                     ))}
                 </div>
 
-                {/* 🧭 PAGINATION */}
-                {/* Kita cek dulu, kalau halamannya cuma 1, pagination nggak perlu muncul */}
+                {/* Nomor halaman */}
                 {posts.links && posts.links.length > 3 && (
                     <div className="mt-12 flex items-center justify-center gap-2">
                         {posts.links.map((link, index) =>
@@ -228,14 +214,13 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                                 <Link
                                     key={index}
                                     href={link.url}
-                                    /* PreserveScroll biar pas pindah halaman nggak auto scroll ke atas banget kalau nggak dimau */
                                     preserveScroll
                                     className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
                                         link.active
-                                            ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' // Style untuk halaman saat ini
+                                            ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
                                             : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800'
                                     }`}
-                                    // Laravel mengirim karakter khusus seperti &laquo; untuk 'Previous', jadi kita pakai dangerouslySetInnerHTML
+                                    // Label dari Laravel berisi entitas HTML seperti &laquo;
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                 />
                             ) : (
@@ -249,7 +234,6 @@ export default function Index({ posts, filters: initialFilters }: Props) {
                     </div>
                 )}
 
-                {/* Empty State kalau belum ada artikel / hasil search kosong */}
                 {posts.data.length === 0 && (
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 py-24 dark:border-zinc-800 dark:bg-zinc-900/50">
                         <span className="mb-4 text-5xl">🧐</span>

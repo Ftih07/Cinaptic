@@ -11,17 +11,14 @@ use Inertia\Inertia;
 
 class PostController extends Controller
 {
-    // Halaman List Semua Artikel & Promo
     public function index(Request $request)
     {
         $query = Post::where('status', 'published')->latest('published_at');
 
-        // 1. Logika Filter Tipe (Article/Promo)
         if ($request->has('type') && in_array($request->type, ['article', 'promo'])) {
             $query->where('type', $request->type);
         }
 
-        // 2. Logika Search (Pencarian Judul)
         if ($request->filled('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
         }
@@ -32,26 +29,22 @@ class PostController extends Controller
             'posts' => $posts,
             'filters' => [
                 'type' => $request->type ?? 'all',
-                'search' => $request->search ?? '', // Kirim kembali nilai search ke React
+                'search' => $request->search ?? '',
             ]
         ]);
     }
 
-    // Halaman Baca Artikel
     public function show($slug)
     {
-        // Muat artikel beserta komentar dan relasi usernya, plus jumlah likes
         $post = Post::with([
             'author:id,name',
             'comments' => function ($query) {
-                // 1. FILTER KOMENTAR UTAMA: Cuma ambil yang is_approved = true
                 $query->whereNull('parent_id')
                     ->where('is_approved', true)
                     ->latest()
                     ->with([
                         // Halaman ini terbuka untuk tamu: kirim hanya kolom yang ditampilkan
                         'user:id,name,profile_image',
-                        // 2. FILTER BALASAN: Cuma load balasan yang is_approved = true juga
                         'replies' => function ($replyQuery) {
                             $replyQuery->where('is_approved', true)->with('user:id,name,profile_image');
                         }
@@ -68,14 +61,12 @@ class PostController extends Controller
         // Halaman ini menampilkan isinya sebagai HTML mentah. Disaring di sini supaya artikel lama ikut aman
         $post->content = Str::sanitizeHtml((string) $post->content);
 
-        // Ambil 3 artikel terbaru untuk rekomendasi di bawah
         $relatedPosts = Post::where('status', 'published')
             ->where('id', '!=', $post->id)
             ->latest('published_at')
             ->take(3)
             ->get();
 
-        // Cek status like & save untuk user yang sedang login
         $user = auth()->user();
         $isLiked = $user ? $post->likes()->where('user_id', $user->id)->exists() : false;
         $isSaved = $user ? $post->savedBy()->where('user_id', $user->id)->exists() : false;
@@ -88,9 +79,6 @@ class PostController extends Controller
         ])->withViewData('meta', PageMeta::for($post->title, $post->excerpt, $post->thumbnail, 'article'));
     }
 
-    // ==========================================
-    // LOGIKA TAMBAH KOMENTAR
-    // ==========================================
     public function comment(Request $request, Post $post)
     {
         abort_unless($post->status === 'published', 404);
@@ -111,21 +99,13 @@ class PostController extends Controller
         return back();
     }
 
-    // ==========================================
-    // LOGIKA TOGGLE LIKE
-    // ==========================================
     public function toggleLike(Post $post)
     {
-        // Fungsi toggle() otomatis ngecek: 
-        // Kalau belum like -> di-like (masuk database). Kalau udah like -> di-unlike (dihapus dari database).
         $post->likes()->toggle(auth()->id());
 
         return back();
     }
 
-    // ==========================================
-    // LOGIKA TOGGLE SAVE / BOOKMARK
-    // ==========================================
     public function toggleSave(Post $post)
     {
         $post->savedBy()->toggle(auth()->id());
@@ -133,20 +113,15 @@ class PostController extends Controller
         return back();
     }
 
-    // ==========================================
-    // HALAMAN MY LIST (SAVED & LIKED POSTS)
-    // ==========================================
     public function myList()
     {
         $user = auth()->user();
 
-        // Ambil artikel yang di-save (berdasarkan relasi di model User)
         $savedPosts = $user->savedPosts()
             ->where('status', 'published')
-            ->latest('post_saves.created_at') // Urutkan dari yang terbaru disimpan
+            ->latest('post_saves.created_at')
             ->get();
 
-        // Ambil artikel yang di-like
         $likedPosts = $user->likedPosts()
             ->where('status', 'published')
             ->latest('post_likes.created_at')

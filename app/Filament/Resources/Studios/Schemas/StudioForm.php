@@ -53,15 +53,15 @@ class StudioForm
                             ->label('Kapasitas Ruangan')
                             ->required()
                             ->numeric()
-                            ->minValue(1) // Nggak boleh minus dong kapasitasnya
+                            ->minValue(1)
                             ->maxValue(SeatLayout::MAX_ROWS * SeatService::SEATS_PER_ROW)
                             ->hidden(fn (Get $get): bool => filled($get('seat_layout_id')))
                             ->rule(fn (?Studio $record): Closure => self::keepsHeldSeats(
                                 $record, fn (mixed $value): array => SeatService::codes((int) $value),
                             ))
-                            ->suffix('Kursi'), // Tambahan visual di kanan input
-                    ])->columns(2), // Dibagi 2 biar sebelahan (Kiri Nama, Kanan Kapasitas)
-                ])->columnSpan('md'), // Kita batasi lebarnya ke 'md' biar form-nya nggak kepanjangan (centered)
+                            ->suffix('Kursi'),
+                    ])->columns(2),
+                ])->columnSpan('md'),
             ]);
     }
 

@@ -19,14 +19,14 @@ class BookingForm
         return $schema
             ->components([
                 Grid::make(3)->schema([
-                    // KOLOM KIRI (Detail Pesanan)
+                    // Kolom kiri: detail pesanan
                     Group::make()->schema([
                         Section::make('Detail Tiket & Pelanggan')->schema([
                             TextInput::make('booking_code')
                                 ->label('Kode Booking')
                                 ->required()
                                 ->maxLength(255)
-                                ->extraInputAttributes(['style' => 'font-weight: bold; font-size: 1.2rem; text-transform: uppercase;']), // Bikin hurufnya gede & tebal
+                                ->extraInputAttributes(['style' => 'font-weight: bold; font-size: 1.2rem; text-transform: uppercase;']),
 
                             Select::make('user_id')
                                 ->label('Pelanggan')
@@ -38,7 +38,7 @@ class BookingForm
                             Select::make('showtime_id')
                                 ->label('Jadwal Tayang (Film)')
                                 ->relationship('showtime', 'id')
-                                // Trik khusus nampilin Judul Film + Tanggal + Jam di dropdown
+                                // Judul film, tanggal, dan jam di pilihan jadwal
                                 ->getOptionLabelFromRecordUsing(fn($record) => $record->movie->title . ' (' . \Carbon\Carbon::parse($record->show_date)->format('d M Y') . ' | ' . \Carbon\Carbon::parse($record->start_time)->format('H:i') . ')')
                                 ->required()
                                 ->searchable()
@@ -47,7 +47,7 @@ class BookingForm
                         ])->columns(2),
                     ])->columnSpan(['lg' => 2]),
 
-                    // KOLOM KANAN (Pembayaran)
+                    // Kolom kanan: pembayaran
                     Group::make()->schema([
                         Section::make('Pembayaran & Status')->schema([
                             TextInput::make('total_amount')
@@ -55,7 +55,7 @@ class BookingForm
                                 ->required()
                                 ->numeric()
                                 ->prefix('Rp')
-                                ->readOnly(), // Biasanya total bayar nggak boleh diedit manual biar nggak selisih pembukuan
+                                ->readOnly(), // Dihitung saat checkout
 
                             Select::make('status')
                                 ->label('Status Transaksi')

@@ -6,7 +6,6 @@ import toast, { Toaster } from 'react-hot-toast';
 import PageLoader from '@/components/PageLoader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
-// 1. Tambahkan tipe untuk Props agar bisa nerima 'title' dari halaman child
 interface LayoutProps extends PropsWithChildren {
     title?: string;
 }
@@ -22,7 +21,6 @@ export default function MainLayout({ children, title }: LayoutProps) {
     const { auth, flash } = usePage<CustomPageProps>().props;
     const { url } = usePage();
 
-    // 3. SETTING DEFAULT META TAGS
     const defaultTitle = 'Cinaptic - Booking Tiket Bioskop Gak Pake Ribet';
     const defaultDesc =
         'Platform terbaik untuk pesan tiket bioskop dan camilan tanpa antri. Dapatkan info film terbaru dan promo menarik setiap harinya!';
@@ -68,8 +66,6 @@ export default function MainLayout({ children, title }: LayoutProps) {
         };
     }, []);
 
-    // (Duplikat useEffect isDarkMode sudah aku hapuskan di sini biar kode lebih bersih)
-
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -100,7 +96,6 @@ export default function MainLayout({ children, title }: LayoutProps) {
         <div className="min-h-screen bg-gray-50 font-sans text-gray-900 transition-colors duration-300 selection:bg-red-600 selection:text-white dark:bg-zinc-950 dark:text-zinc-100">
             {/* Tag untuk pratinjau WhatsApp dan media sosial ditulis server, di app.blade.php */}
             <Head>
-                {/* Title akan dinamis: Kalau halaman child ngirim title, pakai itu. Kalau nggak, pakai default. */}
                 <title>{title ? `${title} | Cinaptic` : defaultTitle}</title>
                 <meta name="description" content={defaultDesc} head-key="description" />
             </Head>
@@ -114,16 +109,14 @@ export default function MainLayout({ children, title }: LayoutProps) {
                 }}
             />
 
-            {/* Header / Navigasi (SAMA SEPERTI SEBELUMNYA) */}
             <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80">
                 <nav className="mx-auto flex max-w-7xl items-center justify-between p-4 lg:px-8">
-                    {/* Logo & Menu Kiri */}
+                    {/* Kiri: logo dan menu */}
                     <div className="flex items-center gap-8">
                         <Link href="/" className="text-2xl font-extrabold tracking-tighter text-red-600 uppercase md:text-3xl">
                             Cinaptic
                         </Link>
 
-                        {/* Menu Kiri (Desktop) */}
                         <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
                             {navLinks.map((item) => {
                                 const active = isMenuActive(item);
@@ -144,15 +137,13 @@ export default function MainLayout({ children, title }: LayoutProps) {
                         </div>
                     </div>
 
-                    {/* Menu Kanan (Auth/Profile, Theme Toggle, & Hamburger) */}
+                    {/* Kanan: tema, profil, dan menu ponsel */}
                     <div className="flex items-center gap-3 md:gap-4">
-                        {/* Theme Toggle Button dengan Animasi Keren */}
                         <button
                             onClick={() => setIsDarkMode(!isDarkMode)}
                             className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
                             aria-label="Toggle Dark Mode"
                         >
-                            {/* Icon Matahari (Muncul saat Dark Mode aktif) */}
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 fill="none"
@@ -170,7 +161,6 @@ export default function MainLayout({ children, title }: LayoutProps) {
                                 />
                             </svg>
 
-                            {/* Icon Bulan (Muncul saat Light Mode aktif) */}
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 fill="none"
@@ -189,7 +179,6 @@ export default function MainLayout({ children, title }: LayoutProps) {
                             </svg>
                         </button>
 
-                        {/* Profile Dropdown */}
                         {auth?.user ? (
                             <div className="relative" ref={dropdownRef}>
                                 <button
@@ -228,7 +217,7 @@ export default function MainLayout({ children, title }: LayoutProps) {
                                                     href={item.url}
                                                     className={`block px-4 py-2 hover:bg-gray-100 dark:hover:bg-zinc-800 ${
                                                         url.startsWith(item.url)
-                                                            ? 'font-bold text-red-600 dark:text-red-500' // Nyala di dropdown setting
+                                                            ? 'font-bold text-red-600 dark:text-red-500'
                                                             : 'text-gray-700 dark:text-zinc-300'
                                                     }`}
                                                 >
@@ -258,7 +247,6 @@ export default function MainLayout({ children, title }: LayoutProps) {
                             </Link>
                         )}
 
-                        {/* Hamburger Button (Mobile Only) */}
                         <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-gray-600 md:hidden dark:text-zinc-300">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -274,7 +262,7 @@ export default function MainLayout({ children, title }: LayoutProps) {
                     </div>
                 </nav>
 
-                {/* Mobile Menu Dropdown */}
+                {/* Menu ponsel */}
                 {isMobileMenuOpen && (
                     <div className="border-t border-gray-200 bg-white px-4 py-4 md:hidden dark:border-zinc-800 dark:bg-zinc-950">
                         <div className="flex flex-col gap-4">
@@ -286,8 +274,8 @@ export default function MainLayout({ children, title }: LayoutProps) {
                                         href={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
                                         className={`text-base transition-colors ${
                                             active
-                                                ? 'font-bold text-red-600 dark:text-red-500' // State Nyala (Aktif)
-                                                : 'font-medium text-gray-700 hover:text-red-600 dark:text-zinc-300 dark:hover:text-white' // State Normal
+                                                ? 'font-bold text-red-600 dark:text-red-500'
+                                                : 'font-medium text-gray-700 hover:text-red-600 dark:text-zinc-300 dark:hover:text-white'
                                         }`}
                                         onClick={() => setIsMobileMenuOpen(false)}
                                     >
@@ -305,20 +293,16 @@ export default function MainLayout({ children, title }: LayoutProps) {
                 )}
             </header>
 
-            {/* 5. IMPLEMENTASI LOGIC LOADING DI KONTEN UTAMA */}
             <main className="relative min-h-[80vh] pb-16">
-                {/* Tampilkan Skeleton saat Loading */}
                 {isPageLoading && (
                     <div className="absolute inset-0 z-40 bg-gray-50 dark:bg-zinc-950">
                         <PageLoader />
                     </div>
                 )}
 
-                {/* Komponen Children Asli (Akan disembunyikan perlahan saat loading) */}
                 <div className={`transition-opacity duration-300 ${isPageLoading ? 'opacity-0' : 'opacity-100'}`}>{children}</div>
             </main>
 
-            {/* Footer Minimalis */}
             <footer className="border-t border-gray-200 bg-white px-8 py-8 text-center text-sm text-gray-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-500">
                 <p>&copy; {new Date().getFullYear()} Cinaptic by Naufal Fathi. Part of Portfolio Project.</p>
                 <Link href="/privacy" className="mt-2 inline-block underline hover:text-red-600">

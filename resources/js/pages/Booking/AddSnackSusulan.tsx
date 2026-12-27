@@ -6,7 +6,6 @@ import axios, { AxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
-// 1. Tambahkan tipe data khusus untuk booking
 interface BookingData {
     id: number;
     booking_code: string;
@@ -34,7 +33,6 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
     const [cart, setCart] = useState<CartItem[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
 
-    // 1. Inject Script Midtrans
     useEffect(() => {
         const scriptTag = document.createElement('script');
         scriptTag.src = midtransSnapUrl;
@@ -50,7 +48,6 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
         return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
     };
 
-    // --- LOGIC CART ---
     const addToCart = (product: Product) => {
         setCart((prev) => {
             const existing = prev.find((item) => item.product.id === product.id);
@@ -80,7 +77,6 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
 
     const snacksTotal = cart.reduce((total, item) => total + item.product.price * item.quantity, 0);
 
-    // --- LOGIKA CHECKOUT SUSULAN ---
     const handleCheckout = async () => {
         if (cart.length === 0) return toast.error('Pilih minimal 1 menu F&B!');
 
@@ -91,12 +87,10 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
                 quantity: item.quantity,
             }));
 
-            // 1. Minta Token Bayar Khusus Snack ke Controller
             const responseToken = await axios.post(route('history.checkout-snacks', booking.id), {
                 snacks: snacksPayload,
             });
 
-            // 2. Tampilkan Popup Pembayaran
             window.snap.pay(responseToken.data.snap_token, {
                 onSuccess: async function () {
                     // 3. Minta server memastikan pembayarannya langsung ke Midtrans
@@ -138,7 +132,6 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
             <Head title={`Tambah F&B | ${booking.showtime.movie.title}`} />
 
             <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-                {/* Header Navigasi */}
                 <div className="mb-8 flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-black text-gray-900 dark:text-white">Tambah Pesanan F&B</h1>
@@ -155,7 +148,7 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
                 </div>
 
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                    {/* KIRI: KATALOG MENU F&B (SAMA PERSIS) */}
+                    {/* Kiri: katalog F&B */}
                     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8 lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-900">
                         {categories.length > 0 ? (
                             categories.map((category) => (
@@ -225,7 +218,7 @@ export default function AddSnackSusulan({ booking, categories, maxSnackQuantity,
                         )}
                     </div>
 
-                    {/* KANAN: RINGKASAN PEMBAYARAN F&B AJA */}
+                    {/* Kanan: ringkasan pembayaran */}
                     <div className="sticky top-24 h-fit rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8 dark:border-zinc-800 dark:bg-zinc-900">
                         <h3 className="mb-6 text-xl font-bold text-gray-900 dark:text-white">Order Summary</h3>
 

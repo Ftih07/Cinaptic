@@ -16,7 +16,6 @@ class FavoriteController extends Controller
 
     public function toggle(Movie $movie)
     {
-        // toggle() balikin array 'attached' atau 'detached'
         $result = auth()->user()->favorites()->toggle($movie->id);
 
         $isAdded = count($result['attached']) > 0;

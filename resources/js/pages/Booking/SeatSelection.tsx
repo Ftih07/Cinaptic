@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 import { User } from '@/types';
 import { PageProps } from '@inertiajs/core';
 
-// Bikin SharedProps yang rapi
 export interface SharedProps extends PageProps {
     auth: {
         user: User | null;
@@ -15,7 +14,6 @@ export interface SharedProps extends PageProps {
     appUrl: string;
 }
 
-// 1. Definisikan tipe datanya dengan jelas daripada pakai "any"
 interface Props {
     showtime: Showtime & {
         movie: { title: string };
@@ -32,15 +30,14 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
     const { auth } = usePage<SharedProps>().props;
     const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
 
-    // 1. Cek SessionStorage saat komponen dimuat (Siapa tau user baru balik dari halaman Login)
+    // Kembalikan pilihan kursi yang disimpan sebelum pembeli diarahkan ke halaman masuk
     useEffect(() => {
         const savedSeats = sessionStorage.getItem(`seats_${showtime.id}`);
         if (savedSeats) {
             setSelectedSeats(JSON.parse(savedSeats));
-            sessionStorage.removeItem(`seats_${showtime.id}`); // Bersihkan setelah dipakai
+            sessionStorage.removeItem(`seats_${showtime.id}`);
         }
 
-        // 2. Inject Script Midtrans Snap ke Body
         const scriptTag = document.createElement('script');
         scriptTag.src = midtransSnapUrl;
         scriptTag.setAttribute('data-client-key', midtransClientKey);
@@ -51,9 +48,8 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
         };
     }, [showtime.id, midtransClientKey, midtransSnapUrl]);
 
-    // Handle klik kursi
     const toggleSeat = (seat: string) => {
-        if (bookedSeats.includes(seat)) return; // Kalau udah dibooking, abaikan
+        if (bookedSeats.includes(seat)) return;
         if (!selectedSeats.includes(seat) && selectedSeats.length >= maxSeats) {
             return toast.error(`Maksimal ${maxSeats} kursi dalam satu transaksi.`, { id: 'maksimal-kursi' });
         }
@@ -61,17 +57,15 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
         setSelectedSeats((prev) => (prev.includes(seat) ? prev.filter((s) => s !== seat) : [...prev, seat]));
     };
 
-    // LOGIKA CONTINUE (Ke Halaman F&B)
     const handleContinue = () => {
         if (selectedSeats.length === 0) return toast.error('Pilih minimal 1 kursi.');
 
-        // AUTH CHECK: Kalau belum login, simpan kursi sementara & lempar ke login
+        // Pilihan kursi disimpan dulu, supaya tidak hilang saat pembeli masuk
         if (!auth.user) {
             sessionStorage.setItem(`seats_${showtime.id}`, JSON.stringify(selectedSeats));
             return router.visit(route('login'));
         }
 
-        // Kalau udah login, lempar ke halaman F&B sambil bawa data kursi via state
         router.visit(route('booking.snacks', showtime.id), {
             data: { seats: selectedSeats },
             preserveState: true,
@@ -86,7 +80,7 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
 
             <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                    {/* KIRI: AREA PILIH KURSI */}
+                    {/* Kiri: denah kursi */}
                     <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 md:p-8 lg:col-span-2 dark:border-zinc-800 dark:bg-zinc-900">
                         <div className="mb-8 flex items-center gap-3">
                             <div className="h-6 w-1.5 rounded-full bg-red-600"></div>
@@ -137,7 +131,7 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
                             </div>
                         </div>
 
-                        {/* Keterangan Warna */}
+                        {/* Keterangan warna */}
                         <div className="mt-12 flex flex-wrap justify-center gap-6 text-xs font-medium text-gray-500 sm:gap-8 sm:text-sm dark:text-zinc-400">
                             <div className="flex items-center gap-2">
                                 <div className="h-5 w-5 rounded-t-md rounded-b-sm bg-white ring-1 ring-gray-300 dark:bg-zinc-950 dark:ring-zinc-700"></div>
@@ -154,7 +148,7 @@ export default function SeatSelection({ showtime, seatRows, bookedSeats, maxSeat
                         </div>
                     </div>
 
-                    {/* KANAN: BOOKING SUMMARY */}
+                    {/* Kanan: ringkasan pesanan */}
                     <div className="sticky top-24 h-fit rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8 dark:border-zinc-800 dark:bg-zinc-900">
                         <h3 className="mb-6 text-xl font-bold text-gray-900 dark:text-white">Booking Summary</h3>
                         <div className="mb-6 space-y-5 border-b border-gray-100 pb-6 dark:border-zinc-800">

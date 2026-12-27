@@ -17,7 +17,6 @@ interface Props {
 }
 
 export default function Points({ point_balance, transactions }: Props) {
-
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('id-ID', {
             year: 'numeric',
@@ -36,9 +35,8 @@ export default function Points({ point_balance, transactions }: Props) {
                     description="View your active points and transaction history." 
                 />
 
-                {/* --- KARTU HIGHLIGHT POIN --- */}
+                {/* Saldo poin */}
                 <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 to-red-800 p-8 text-white shadow-lg">
-                    {/* Hiasan background abstrak opsional */}
                     <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
                     <div className="absolute -bottom-10 right-20 h-32 w-32 rounded-full bg-black/10 blur-xl"></div>
                     
@@ -51,7 +49,7 @@ export default function Points({ point_balance, transactions }: Props) {
                     </div>
                 </div>
 
-                {/* --- TABEL HISTORY --- */}
+                {/* Riwayat poin */}
                 <div>
                     <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">Transaction History</h3>
                     
@@ -61,7 +59,6 @@ export default function Points({ point_balance, transactions }: Props) {
                                 {transactions.map((tx) => (
                                     <div key={tx.id} className="flex items-center justify-between p-4 transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50">
                                         <div className="flex items-center gap-4">
-                                            {/* Icon Berdasarkan Tipe */}
                                             <div className={`flex h-10 w-10 items-center justify-center rounded-full ${tx.type === 'earned' ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'}`}>
                                                 {tx.type === 'earned' ? '↓' : '↑'}
                                             </div>

@@ -8,14 +8,11 @@ use Carbon\Carbon;
 
 class RevenueChart extends ChartWidget
 {
-    // Hapus kata 'static', cukup 'protected ?string' saja
     protected ?string $heading = 'Tren Pendapatan';
     protected static ?int $sort = 3; // Taruh di bawah Stats Overview
 
-    // --- Tambahan 1: Bikin Chart Jadi Full Width ---
     protected int | string | array $columnSpan = 'full';
 
-    // --- Tambahan 2: Definisikan Judul Dinamis berdasarkan Filter ---
     public function getHeading(): string
     {
         return match ($this->filter) {
@@ -26,7 +23,6 @@ class RevenueChart extends ChartWidget
         };
     }
 
-    // --- Tambahan 3: Definisikan Pilihan Filter ---
     protected function getFilters(): ?array
     {
         return [
@@ -36,10 +32,9 @@ class RevenueChart extends ChartWidget
         ];
     }
 
-    // --- Tambahan 4: Atur Default Filter yang Aktif ---
     public function getDefaultFilter(): ?string
     {
-        return 'today'; // Default-nya nampilin yang harian
+        return 'today';
     }
 
     protected function getData(): array
@@ -48,25 +43,22 @@ class RevenueChart extends ChartWidget
         $data = [];
         $labels = [];
 
-        // --- Tambahan 5: Logika Data Berdasarkan Filter ---
         if ($activeFilter === 'today' || $activeFilter === null) {
-            // Logika Harian (Bawaan awal, 7 hari terakhir)
+            // 7 hari terakhir
             for ($i = 6; $i >= 0; $i--) {
                 $date = Carbon::today()->subDays($i);
                 $labels[] = $date->format('d M');
 
-                // Ambil total amount per hari (casting ke float biar aman)
                 $dailyRevenue = (float) Booking::paid()->whereDate('created_at', $date)->sum('total_amount');
                 $data[] = $dailyRevenue;
             }
         } elseif ($activeFilter === 'month') {
-            // Logika Bulanan (Bulan 1 sampai Bulan 12 di Tahun Ini)
+            // Setiap bulan di tahun ini
             $startOfYear = Carbon::now()->startOfYear();
             for ($i = 0; $i < 12; $i++) {
                 $monthDate = (clone $startOfYear)->addMonths($i);
                 $labels[] = $monthDate->format('M Y');
 
-                // Ambil total amount per bulan penuh
                 $monthlyRevenue = (float) Booking::paid()->whereBetween('created_at', [
                     $monthDate->copy()->startOfMonth(),
                     $monthDate->copy()->endOfMonth()
@@ -74,12 +66,11 @@ class RevenueChart extends ChartWidget
                 $data[] = $monthlyRevenue;
             }
         } elseif ($activeFilter === 'year') {
-            // Logika Tahunan (5 Tahun ke Belakang inklusif tahun ini)
+            // 5 tahun terakhir, termasuk tahun ini
             for ($i = 4; $i >= 0; $i--) {
                 $yearDate = Carbon::now()->subYears($i);
                 $labels[] = $yearDate->format('Y');
 
-                // Ambil total amount per tahun penuh
                 $yearlyRevenue = (float) Booking::paid()->whereBetween('created_at', [
                     $yearDate->copy()->startOfYear(),
                     $yearDate->copy()->endOfYear()
@@ -94,8 +85,8 @@ class RevenueChart extends ChartWidget
                     'label' => 'Pendapatan (Rp)',
                     'data' => $data,
                     'fill' => 'start',
-                    'borderColor' => 'rgb(255, 99, 132)', // Kasih warna biar cakep
-                    'backgroundColor' => 'rgba(255, 99, 132, 0.2)', // Kasih background fill
+                    'borderColor' => 'rgb(255, 99, 132)',
+                    'backgroundColor' => 'rgba(255, 99, 132, 0.2)',
                 ],
             ],
             'labels' => $labels,
@@ -104,6 +95,6 @@ class RevenueChart extends ChartWidget
 
     protected function getType(): string
     {
-        return 'line'; // Tetap line chart
+        return 'line';
     }
 }

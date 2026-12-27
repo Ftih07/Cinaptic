@@ -14,7 +14,6 @@ use Inertia\Response;
 
 class MovieController extends Controller
 {
-    // Halaman ALL FILM + FILTER TANGGAL
     public function index(Request $request): Response
     {
         $query = Movie::query()->with('categories');
@@ -34,16 +33,13 @@ class MovieController extends Controller
         ]);
     }
 
-    // Halaman DETAIL FILM
     public function show(Movie $movie, SeatService $seats, BookingPaymentService $bookingPayment, PromoService $promos): Response
     {
         // Kursi yang batas bayarnya sudah lewat dilepas dulu, supaya sisa kursinya sama dengan di denah
         $bookingPayment->expireStale();
 
-        // Eager load data relasi yang dibutuhkan
         $movie->load([
             'categories',
-            // Ambil jadwal tayang kedepan, urutkan tanggal & jam mulai, sekalian studionya
             'showtimes' => function ($query) {
                 $query->with('studio')
                     ->onSale()
@@ -55,26 +51,22 @@ class MovieController extends Controller
         $seats->fillSeatsLeft($movie->showtimes);
         $promos->fillPromos($movie->showtimes);
 
-        // Cek apakah user login dan apakah film ini ada di list favoritnya
         $movie->is_favorited = auth()->check()
             ? auth()->user()->favorites()->where('movie_id', $movie->id)->exists()
             : false;
 
-        // Kelompokkan jadwal tayang berdasarkan TANGGAL biar gampang dirender di React
         $groupedShowtimes = $movie->showtimes->groupBy('show_date');
 
-        // TAMBAHKAN INI: Cari artikel/promo yang terkait dengan film ini
-        $relatedPosts = Post::where('movie_id', $movie->id) // $movie didapat dari query filmmu di atas
+        $relatedPosts = Post::where('movie_id', $movie->id)
             ->where('status', 'published')
             ->latest('published_at')
-            ->take(4) // Ambil maksimal 4 artikel
+            ->take(4)
             ->get();
 
-        // Kirim data ke React (Pages/Movies/Show.tsx)
         return Inertia::render('Movies/Show', [
             'movie' => $movie,
             'groupedShowtimes' => $groupedShowtimes,
-            'relatedPosts' => $relatedPosts, // Kirim ke React
+            'relatedPosts' => $relatedPosts,
         ])->withViewData('meta', PageMeta::for($movie->title, $movie->description, $movie->poster, 'video.movie'));
     }
 }

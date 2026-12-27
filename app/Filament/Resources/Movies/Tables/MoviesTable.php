@@ -17,15 +17,15 @@ class MoviesTable
             ->columns([
                 ImageColumn::make('poster')
                     ->label('Poster')
-                    ->disk('public') // <--- TAMBAHIN INI BIAR SAMA KAYAK DI FORM
-                    ->circular() // Bikin posternya jadi bulat (kalau mau kotak hapus ini)
-                    ->defaultImageUrl(url('/images/no-image.svg')), // Opsional kalau kosong
+                    ->disk('public')
+                    ->circular()
+                    ->defaultImageUrl(url('/images/no-image.svg')),
 
                 TextColumn::make('title')
                     ->label('Judul Film')
                     ->searchable()
-                    ->weight('bold') // Tulisan di-bold
-                    ->description(fn($record) => $record->director ? 'Dir: ' . $record->director : ''), // Nampilin nama sutradara kecil di bawah judul
+                    ->weight('bold')
+                    ->description(fn($record) => $record->director ? 'Dir: ' . $record->director : ''),
 
                 TextColumn::make('categories.name')
                     ->label('Genre')
@@ -47,7 +47,7 @@ class MoviesTable
                 TextColumn::make('duration')
                     ->label('Durasi')
                     ->numeric()
-                    ->suffix(' Menit') // Spasi sebelum menit
+                    ->suffix(' Menit')
                     ->sortable(),
 
                 TextColumn::make('created_at')
@@ -56,9 +56,9 @@ class MoviesTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('created_at', 'desc') // Biar film terbaru selalu di atas
+            ->defaultSort('created_at', 'desc')
             ->filters([
-                // Nanti kita bisa tambahin filter kategori di sini
+                //
             ])
             ->recordActions([
                 EditAction::make(),

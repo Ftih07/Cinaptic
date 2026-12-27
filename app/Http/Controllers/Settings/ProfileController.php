@@ -39,7 +39,7 @@ class ProfileController extends Controller
         //    dan null itu tidak boleh menghapus foto lama.
         $user->fill($request->safe()->except('profile_image'));
 
-        // 2. Simpan foto baru ke storage/app/public/avatars
+        // Simpan foto baru ke storage/app/public/avatars
         $replacedImage = null;
 
         if ($request->hasFile('profile_image')) {
@@ -53,14 +53,14 @@ class ProfileController extends Controller
             $user->profile_image = $path;
         }
 
-        // 3. Reset verifikasi kalau email diganti
+        // Email baru harus diverifikasi lagi
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
         $user->save();
 
-        // 4. Hapus berkas lama setelah foto baru tercatat, kecuali tautan dari akun sosial
+        // Hapus berkas lama setelah foto baru tercatat, kecuali tautan dari akun sosial
         if ($replacedImage && ! str_starts_with($replacedImage, 'http')) {
             Storage::disk('public')->delete($replacedImage);
         }
@@ -96,7 +96,6 @@ class ProfileController extends Controller
         $user = $request->user();
         $promos->expirePoints($user);
 
-        // Ambil riwayat poin, urutkan dari yang terbaru
         $transactions = $user->pointTransactions()->latest()->latest('id')->get();
 
         return Inertia::render('settings/points', [

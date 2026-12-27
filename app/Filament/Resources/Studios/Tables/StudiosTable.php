@@ -20,8 +20,8 @@ class StudiosTable
                     ->label('Nama Studio')
                     ->searchable()
                     ->sortable()
-                    ->weight('bold') // Tulisan ditebalkan
-                    ->icon('heroicon-o-video-camera'), // Tambah ikon kamera biar manis
+                    ->weight('bold')
+                    ->icon('heroicon-o-video-camera'),
 
                 TextColumn::make('type')
                     ->label('Tipe')
@@ -33,9 +33,9 @@ class StudiosTable
                     ->label('Kapasitas')
                     ->numeric()
                     ->sortable()
-                    ->badge() // Dibikin bentuk label/badge
-                    ->color('success') // Kasih warna hijau
-                    ->formatStateUsing(fn(string $state): string => $state . ' Kursi'), // Tambahin tulisan 'Kursi' di tabelnya
+                    ->badge()
+                    ->color('success')
+                    ->formatStateUsing(fn(string $state): string => $state . ' Kursi'),
 
                 TextColumn::make('created_at')
                     ->label('Didaftarkan')
@@ -49,7 +49,7 @@ class StudiosTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('name', 'asc') // Urutkan otomatis berdasarkan abjad nama studio
+            ->defaultSort('name', 'asc')
             ->filters([
                 SelectFilter::make('type')->label('Tipe')->options(fn (): array => Studio::types()),
             ])

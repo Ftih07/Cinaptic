@@ -57,13 +57,9 @@ class Booking extends Model
 
     protected static function booted()
     {
-        // Event 'updated' ini otomatis jalan setiap kali data booking di-save (diubah)
         static::updated(function (Booking $booking) {
-
-            // Cek apakah statusnya BARU SAJA berubah menjadi 'paid'
             // Status yang diubah bolak-balik tidak boleh memotong kuota atau memberi poin dua kali
             if ($booking->isDirty('status') && $booking->status === 'paid' && $booking->pointTransactions()->doesntExist()) {
-
                 // Urutan kuncinya sama dengan SeatService::reserve(): akun dulu, baru promo
                 app(PromoService::class)->applyPointTransactions($booking);
 

@@ -21,7 +21,7 @@ class MovieForm
             ->components([
                 Grid::make(3)->schema([
 
-                    // KOLOM KIRI (Porsi 2/3)
+                    // Kolom kiri
                     Group::make()->schema([
                         Section::make('Informasi Utama')->schema([
                             TextInput::make('title')
@@ -42,7 +42,7 @@ class MovieForm
                                 ->default(null)
                                 ->rows(5)
                                 ->columnSpanFull(),
-                        ])->columns(2), // Dibagi 2 kolom di dalam section ini
+                        ])->columns(2),
 
                         Section::make('Kru & Pemeran')->schema([
                             TextInput::make('director')
@@ -69,7 +69,7 @@ class MovieForm
                         ])->columns(2),
                     ])->columnSpan(['lg' => 2]),
 
-                    // KOLOM KANAN (Porsi 1/3)
+                    // Kolom kanan
                     Group::make()->schema([
                         Section::make('Media & Spesifikasi')->schema([
                             FileUpload::make('poster')
@@ -78,7 +78,7 @@ class MovieForm
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']) // SVG bisa berisi skrip
                                 ->directory('movie-posters')
                                 ->disk('public')
-                                ->imageEditor() // Tambahan fitur biar admin bisa nge-crop gambar
+                                ->imageEditor()
                                 ->columnSpanFull(),
 
                             TextInput::make('trailer_url')
@@ -113,7 +113,7 @@ class MovieForm
                         ]),
                     ])->columnSpan(['lg' => 1]),
 
-                ])->columnSpanFull() // <--- INI KUNCI FIX-NYA BIAR FULL WIDTH
+                ])->columnSpanFull()
             ]);
     }
 }

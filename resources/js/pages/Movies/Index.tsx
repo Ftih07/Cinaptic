@@ -1,11 +1,10 @@
 import MainLayout from '@/layouts/MainLayout';
 import { showNoImage, storageUrl } from '@/lib/display';
 import { Movie } from '@/types';
-import { PageProps } from '@inertiajs/core'; // 👈 Tambahkan PageProps
-import { Head, Link, router, usePage } from '@inertiajs/react'; // 👈 Tambahkan usePage
+import { PageProps } from '@inertiajs/core';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-// 1. Tambahkan SharedProps (seperti di Home)
 interface SharedProps extends PageProps {
     appUrl: string;
 }
@@ -21,13 +20,12 @@ interface Props {
 export default function Index({ movies, selectedDate }: Props) {
     const [date, setDate] = useState(selectedDate || '');
 
-    // 2. Panggil usePage dengan tipe SharedProps
     const { url, props } = usePage<SharedProps>();
 
-    // 3. Buat Clean URL untuk menghindari Duplicate Content SEO
+    // Tanpa parameter, supaya mesin pencari tidak menganggap setiap tanggal sebagai halaman lain
     const cleanUrl = `${props.appUrl}${url.split('?')[0]}`;
 
-    // Fungsi otomatis generate tanggal 14 hari ke depan
+    // Tanggal untuk 14 hari ke depan
     const generateDates = (days = 14) => {
         const dates = [];
         // Jadwal tayang memakai WIB, jadi tanggalnya tidak boleh mengikuti UTC atau zona waktu perangkat
@@ -71,17 +69,14 @@ export default function Index({ movies, selectedDate }: Props) {
             </Head>
 
             <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8">
-                {/* Header Halaman */}
                 <div className="mb-8">
                     <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl dark:text-white">All Movies</h1>
                     <p className="mt-2 text-sm text-gray-500 dark:text-zinc-400">Discover what's playing in Cinaptic today.</p>
                 </div>
 
-                {/* DATE STRIP FILTER (Horizontal Scroll) */}
+                {/* Pilihan tanggal */}
                 <div className="mb-10 border-b border-gray-200 pb-8 dark:border-zinc-800">
-                    {/* [scrollbar-width:none] dll dipakai untuk menyembunyikan scrollbar bawaan browser biar clean */}
                     <div className="flex items-center gap-3 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                        {/* Tombol "Semua Tanggal" */}
                         <button
                             onClick={() => handleFilterDate('')}
                             className={`flex min-w-[80px] flex-col items-center justify-center rounded-2xl border p-3 transition-all duration-200 ${
@@ -94,7 +89,6 @@ export default function Index({ movies, selectedDate }: Props) {
                             <span className="text-xl font-black tracking-tighter">Film</span>
                         </button>
 
-                        {/* Looping Tanggal */}
                         {upcomingDates.map((item) => {
                             const isSelected = date === item.value;
                             return (
@@ -119,11 +113,10 @@ export default function Index({ movies, selectedDate }: Props) {
                     </div>
                 </div>
 
-                {/* Grid Daftar Film */}
+                {/* Daftar film */}
                 {movies.data.length > 0 ? (
                     <>
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-5 xl:grid-cols-6">
-                            {/* Pakai movies.data.map karena data filmnya sekarang ada di dalam property 'data' */}
                             {movies.data.map((movie) => (
                                 <Link key={movie.id} href={route('movies.show', movie.slug)} className="group relative block">
                                     <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-gray-200 transition-transform duration-300 group-hover:z-10 group-hover:scale-105 group-hover:shadow-xl dark:bg-zinc-800">
@@ -148,20 +141,19 @@ export default function Index({ movies, selectedDate }: Props) {
                             ))}
                         </div>
 
-                        {/* --- BAGIAN PAGINATION --- */}
+                        {/* Nomor halaman */}
                         <div className="mt-12 flex items-center justify-center gap-2 pb-10">
                             {movies.links.map((link, index) => (
                                 <Link
                                     key={index}
                                     href={link.url || '#'}
-                                    // Menggunakan dangerouslySetInnerHTML karena label dari Laravel bisa mengandung entitas HTML seperti &laquo;
+                                    // Label dari Laravel berisi entitas HTML seperti &laquo;
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                     className={`flex h-10 min-w-[40px] items-center justify-center rounded-lg px-3 text-sm font-bold transition-all duration-200 ${
                                         link.active
                                             ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
                                             : 'bg-white text-zinc-600 hover:border-red-500 hover:text-red-600 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
                                     } ${!link.url ? 'pointer-events-none opacity-30' : 'border border-gray-200 dark:border-zinc-800'} `}
-                                    // Preserve state agar filter tanggal tidak hilang saat pindah halaman
                                     preserveState
                                 />
                             ))}

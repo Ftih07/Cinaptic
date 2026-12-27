@@ -2,11 +2,10 @@ import ShowtimeList from '@/components/ShowtimeList';
 import MainLayout from '@/layouts/MainLayout';
 import { showNoImage, storageUrl } from '@/lib/display';
 import { MovieDetail, Showtime } from '@/types';
-import { PageProps } from '@inertiajs/core'; // <--- 1. Import PageProps bawaan Inertia
+import { PageProps } from '@inertiajs/core';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 
-// 1. Tambahkan Interface Post
 interface Post {
     id: number;
     title: string;
@@ -24,15 +23,13 @@ interface Props {
     relatedPosts: Post[];
 }
 
-// 2. Buat SharedProps untuk menggantikan 'any'
 interface SharedProps extends PageProps {
     auth: {
-        user: unknown | null; // Pakai unknown lebih aman di mata linter daripada any
+        user: unknown | null;
     };
 }
 
 export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Props) {
-    // Kasih default {}
     const { auth } = usePage<SharedProps>().props;
 
     const getYouTubeEmbedUrl = (url: string | undefined) => {
@@ -44,7 +41,6 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
 
     const embedUrl = getYouTubeEmbedUrl(movie?.trailer_url);
 
-    // --- LOGIC SHARE ---
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const shareText = `Eh, nonton film "${movie.title}" yuk di Cinaptic!`;
 
@@ -55,19 +51,16 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
 
     const shareWA = () => window.open(`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank');
     const shareFB = () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank');
-    // ------------------
 
     const toggleFavorite = () => {
         if (!movie?.id) return;
         router.post(route('movies.favorite.toggle', movie.id), {}, { preserveScroll: true });
     };
 
-    // 2. Safety: Jangan render apapun kalau movie belum ada
     if (!movie) return <div className="min-h-screen bg-black"></div>;
 
     return (
         <MainLayout>
-            {/* 2. SEO META TAGS SPECIFIC UNTUK MOVIE INI */}
             <Head title={movie.title}>
                 <meta name="description" content={movie.description || undefined} head-key="description" />
             </Head>
@@ -95,16 +88,13 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                         </div>
 
                         <div className="flex flex-col justify-center pt-4">
-                            {/* --- TITLE & ACTIONS SECTION --- */}
+                            {/* Judul dan tombol aksi */}
                             <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                                {/* Kolom Judul */}
                                 <h1 className="max-w-2xl text-4xl font-black tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white">
                                     {movie.title}
                                 </h1>
 
-                                {/* Kolom Tombol Aksi */}
                                 <div className="flex flex-wrap items-center gap-3">
-                                    {/* Tombol Favorite (Model Kapsul) */}
                                     {!!auth?.user && (
                                         <button
                                             onClick={toggleFavorite}
@@ -132,12 +122,9 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                                         </button>
                                     )}
 
-                                    {/* Garis Pemisah (Hanya muncul di layar sm ke atas) */}
                                     <div className="hidden h-8 w-px bg-gray-200 sm:block dark:bg-zinc-800"></div>
 
-                                    {/* Group Share Buttons */}
                                     <div className="flex items-center gap-2">
-                                        {/* WhatsApp */}
                                         <button
                                             onClick={shareWA}
                                             title="Share to WhatsApp"
@@ -148,7 +135,6 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                                             </svg>
                                         </button>
 
-                                        {/* Facebook */}
                                         <button
                                             onClick={shareFB}
                                             title="Share to Facebook"
@@ -159,7 +145,6 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                                             </svg>
                                         </button>
 
-                                        {/* Copy Link */}
                                         <button
                                             onClick={handleCopyLink}
                                             title="Copy Link"
@@ -201,7 +186,7 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                                 ))}
                             </div>
 
-                            {/* --- STAFF & PRODUCTION GRID (NEW FIELDS) --- */}
+                            {/* Sutradara, pemain, dan produksi */}
                             <div className="mb-8 grid grid-cols-2 gap-x-8 gap-y-6 rounded-2xl border border-gray-100 bg-white/50 p-6 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/40">
                                 <div className="space-y-1">
                                     <h4 className="text-[10px] font-black tracking-[0.2em] text-gray-400 uppercase dark:text-zinc-500">Director</h4>
@@ -248,14 +233,13 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                 </div>
             </section>
 
-            {/* JADWAL TAYANG SECTION */}
+            {/* Jadwal tayang */}
             <section id="jadwal" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 lg:px-8">
                 <div className="mb-10 flex items-center gap-4">
                     <div className="h-8 w-1.5 rounded-full bg-red-600"></div>
                     <h2 className="text-2xl font-bold tracking-tight text-gray-900 md:text-3xl dark:text-white">Pilih Jadwal & Studio</h2>
                 </div>
 
-                {/* Gunakan pengaman groupedShowtimes && ... */}
                 {groupedShowtimes && Object.keys(groupedShowtimes).length > 0 ? (
                     <ShowtimeList groupedShowtimes={groupedShowtimes} />
                 ) : (
@@ -266,7 +250,7 @@ export default function Show({ movie, groupedShowtimes, relatedPosts = [] }: Pro
                 )}
             </section>
 
-            {/* 📰 SECTION ARTIKEL TERKAIT (RELATED POSTS) */}
+            {/* Artikel terkait */}
             {relatedPosts && relatedPosts.length > 0 && (
                 <section className="mx-auto max-w-7xl border-t border-gray-200 px-4 py-12 lg:px-8 dark:border-zinc-800">
                     <div className="mb-8 flex items-center gap-4">

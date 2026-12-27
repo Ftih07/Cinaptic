@@ -17,7 +17,7 @@ class BookingProductForm
             ->components([
                 Grid::make(1)->schema([
                     Section::make('Ubah Status Pesanan F&B')->schema([
-                        // Teks Read-Only buat ngasih konteks ke admin
+                        // Hanya dibaca, supaya admin tahu snack ini milik pesanan siapa
                         Placeholder::make('booking_code')
                             ->label('Kode Booking')
                             ->content(fn(?BookingProduct $record): string => $record?->booking?->booking_code ?? '-'),
@@ -30,7 +30,7 @@ class BookingProductForm
                             ->label('Jumlah')
                             ->content(fn(?BookingProduct $record): string => $record ? $record->quantity . ' Porsi' : '-'),
 
-                        // Ini inputan aslinya yang bisa diubah
+                        // Yang bisa diubah admin
                         Select::make('status')
                             ->options([
                                 'unclaimed' => 'Belum Diambil (Unclaimed)',
@@ -40,8 +40,8 @@ class BookingProductForm
                             ->label('Status Pengambilan')
                             ->native(false)
                             ->columnSpanFull(),
-                    ])->columns(3), // Dibagi 3 biar rapi nyamping
-                ])->columnSpan('md'), // Bikin kotak formnya di tengah layar
+                    ])->columns(3),
+                ])->columnSpan('md'),
             ]);
     }
 }

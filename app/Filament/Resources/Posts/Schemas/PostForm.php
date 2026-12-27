@@ -26,7 +26,7 @@ class PostForm
         return $schema
             ->components([
                 Grid::make(3)->schema([
-                    // KOLOM KIRI (Konten Utama)
+                    // Kolom kiri: isi artikel
                     Group::make()->schema([
                         Section::make('Konten Artikel/Promo')->schema([
                             TextInput::make('title')
@@ -59,7 +59,7 @@ class PostForm
                             RichEditor::make('content')
                                 ->label('Isi Konten')
                                 ->required()
-                                ->fileAttachmentsDisk('public') // Biar gambar di dalem artikel nyimpennya bener
+                                ->fileAttachmentsDisk('public')
                                 ->fileAttachmentsDirectory('post-content')
                                 ->columnSpanFull(),
 
@@ -78,7 +78,7 @@ class PostForm
                         ])->collapsed(),
                     ])->columnSpan(['lg' => 2]),
 
-                    // KOLOM KANAN (Status & Gambar)
+                    // Kolom kanan: status dan gambar
                     Group::make()->schema([
                         Section::make('Status & Publikasi')->schema([
                             Select::make('type')
@@ -104,8 +104,8 @@ class PostForm
                                 ->label('Jadwalkan Terbit (Opsional)')
                                 ->helperText('Pilih waktu. Postingan otomatis Published saat waktu tiba.')
                                 ->native(false)
-                                ->seconds(false) // (Opsional) Tambahin ini biar admin ga usah pusing milih detik
-                                ->minDate(today()), // <--- KUNCINYA DI SINI: Ganti now() jadi today()
+                                ->seconds(false)
+                                ->minDate(today()),
 
                             Toggle::make('is_featured')
                                 ->label('Tandai sebagai Pilihan (Featured)')
@@ -118,7 +118,7 @@ class PostForm
                                 ->image()
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']) // SVG bisa berisi skrip
                                 ->directory('post-thumbnails')
-                                ->disk('public') // PENTING biar gak broken image
+                                ->disk('public')
                                 ->imageEditor()
                                 ->columnSpanFull(),
 

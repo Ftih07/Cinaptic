@@ -19,27 +19,23 @@ class HomeController extends Controller
 
     public function index(Request $request, PromoService $promos, SeatService $seats): Response
     {
-        // 1. BASE QUERY (Apply semua filter Search, Genre, Duration dulu)
+        // Saringan ini berlaku untuk daftar sedang tayang dan akan tayang
         $query = Movie::with('categories');
 
-        // 🔍 Search
         if ($request->search) {
             $query->where('title', 'like', '%' . $request->search . '%');
         }
 
-        // 🎭 Genre
         if ($request->genre) {
             $query->whereHas('categories', function ($q) use ($request) {
                 $q->where('categories.id', $request->genre);
             });
         }
 
-        // ⏱ Duration
         if ($request->duration) {
             $query->where('duration', '<=', (int) $request->duration);
         }
 
-        // 📅 DATE FILTER
         if ($request->date === 'today') {
             $query->whereHas('showtimes', function ($q) {
                 $q->whereDate('show_date', now());
@@ -50,19 +46,17 @@ class HomeController extends Controller
             });
         }
 
-        // 2. NOW SHOWING (Film yang ada jadwal tayangnya mulai hari ini ke depan)
+        // Sedang tayang: punya jadwal mulai hari ini
         $nowShowing = (clone $query)->whereHas('showtimes', function ($q) {
             $q->whereDate('show_date', '>=', now());
         })->latest()->take(12)->get();
 
-        // 3. COMING SOON (Film yang BELUM ada jadwal tayang sama sekali)
-        // Catatan: Kalau user filter by Date='today', otomatis comingSoon bakal kosong. Ini normal.
+        // Akan tayang: belum punya jadwal sama sekali, jadi selalu kosong bila pembeli menyaring menurut tanggal
         $comingSoon = (clone $query)->whereDoesntHave('showtimes')
             ->latest()
             ->take(12)
             ->get();
 
-        // Tambahkan ini untuk mengambil 4 artikel/promo terbaru
         $latestPosts = Post::where('status', 'published')
             ->latest('published_at')
             ->take(4)
@@ -73,7 +67,7 @@ class HomeController extends Controller
             'comingSoon' => $comingSoon,
             'allGenres' => Category::select('id', 'name')->get(),
             'filters' => $request->only(['search', 'genre', 'duration', 'date']),
-            'latestPosts' => $latestPosts, // Kirim ke React
+            'latestPosts' => $latestPosts,
             'promoMovies' => $request->anyFilled(['search', 'genre', 'duration', 'date']) ? [] : $this->promoMovies($promos, $seats),
         ]);
     }
