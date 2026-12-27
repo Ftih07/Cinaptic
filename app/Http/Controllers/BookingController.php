@@ -1,0 +1,340 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Showtime;
+use App\Models\Booking;
+use App\Models\User;
+use App\Models\ProductCategory;
+use App\Models\SnackOrder;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
+use App\Services\BookingPaymentService;
+use App\Services\MidtransConfig;
+use App\Services\PromoService;
+use App\Services\SeatService;
+use App\Services\SnackOrderService;
+
+class BookingController extends Controller
+{
+    public function show(Showtime $showtime, SeatService $seatService, BookingPaymentService $bookingPayment, PromoService $promoService)
+    {
+        if ($problem = $showtime->saleProblem()) {
+            return redirect()->route('movies.show', $showtime->movie->slug)->with('error', $problem);
+        }
+
+        $bookingPayment->expireStale();
+        $showtime->load(['movie', 'studio']);
+        $promoService->fillPromos(collect([$showtime]));
+
+        return Inertia::render('Booking/SeatSelection', [
+            'showtime' => $showtime,
+            'seatRows' => $showtime->studio->seatRows(),
+            'bookedSeats' => $seatService->taken($showtime),
+            'maxSeats' => SeatService::MAX_SEATS,
+            ...MidtransConfig::pageProps(),
+        ]);
+    }
+
+    public function snackSelection(Request $request, Showtime $showtime, BookingPaymentService $bookingPayment, PromoService $promoService, SeatService $seatService)
+    {
+        $promoService->expirePoints($request->user());
+
+        if ($problem = $showtime->saleProblem()) {
+            return redirect()->route('movies.show', $showtime->movie->slug)->with('error', $problem);
+        }
+
+        $selectedSeats = $request->input('seats', []);
+
+        if (empty($selectedSeats)) {
+            return redirect()->route('booking.show', $showtime->id)
+                ->with('error', 'Pilih kursi terlebih dahulu.');
+        }
+
+        // Poin dan kuota promo dari pesanan yang ditinggalkan dilepas dulu
+        $bookingPayment->expireStale();
+        $showtime->load(['movie', 'studio']);
+
+        if ($problem = $seatService->gapProblem($showtime, (array) $selectedSeats)) {
+            return redirect()->route('booking.show', $showtime->id)->with('error', $problem);
+        }
+
+        $categories = ProductCategory::with('products')->get();
+
+        // Promo berkode yang ditawarkan di jendela pilihan promo
+        $activePromos = \App\Models\Promo::available()
+            ->whereNotNull('code')
+            ->get()
+            // Kode yang pasti ditolak di jadwal ini tidak perlu ditawarkan
+            ->filter(fn ($promo) => $promo->appliesToShowtime($showtime))
+            ->values();
+
+        return Inertia::render('Booking/SnackSelection', [
+            'showtime' => $showtime,
+            'selectedSeats' => $selectedSeats,
+            'categories' => $categories,
+            'activePromos' => $activePromos,
+            'maxSnackQuantity' => SnackOrderService::MAX_QUANTITY,
+            ...MidtransConfig::pageProps(),
+        ]);
+    }
+
+    // Pratinjau harga setiap kali snack, kode promo, atau poin berubah
+    public function calculateCheckout(Request $request, Showtime $showtime, PromoService $promoService, SnackOrderService $snackOrder)
+    {
+        if ($problem = $showtime->saleProblem()) {
+            return response()->json(['message' => $problem], 422);
+        }
+
+        $request->validate([
+            ...SeatService::rules($showtime),
+            ...SnackOrderService::rules(),
+            'promo_code' => 'nullable|string',
+            'use_points' => 'boolean'
+        ], [...SeatService::messages(), ...SnackOrderService::messages()]);
+
+        $user = auth()->user();
+        $seatsTotal = count($request->seats) * $showtime->price;
+
+        // Harga snack diambil dari basis data, bukan dari browser
+        $snacksTotal = $snackOrder->total($snackOrder->resolve($request->snacks));
+
+        $subtotal = $seatsTotal + $snacksTotal;
+
+        $calcResult = $promoService->calculate(
+            $subtotal,
+            count($request->seats),
+            $request->promo_code,
+            $request->use_points ?? false,
+            $user,
+            $showtime
+        );
+
+        if (isset($calcResult['error'])) {
+            return response()->json(['message' => $calcResult['error']], 422);
+        }
+
+        return response()->json($calcResult);
+    }
+
+    public function checkout(Request $request, Showtime $showtime, PromoService $promoService, SnackOrderService $snackOrder, SeatService $seatService, BookingPaymentService $bookingPayment)
+    {
+        if ($problem = $showtime->saleProblem()) {
+            return response()->json(['message' => $problem], 422);
+        }
+
+        $request->validate([
+            ...SeatService::rules($showtime),
+            ...SnackOrderService::rules(),
+            'promo_code' => 'nullable|string',
+            'use_points' => 'boolean'
+        ], [...SeatService::messages(), ...SnackOrderService::messages()]);
+
+        $user = auth()->user();
+
+        $seatsTotal = count($request->seats) * $showtime->price;
+        // Harga snack diambil dari basis data, bukan dari browser
+        $snackLines = $snackOrder->resolve($request->snacks);
+        $snacksTotal = $snackOrder->total($snackLines);
+
+        $subtotal = $seatsTotal + $snacksTotal;
+
+        $bookingCode = 'CNP-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+
+        // Kursi, poin, dan kuota promo yang tidak jadi dibayar dilepas dulu, sebelum jadwalnya dikunci
+        $bookingPayment->expireStale();
+
+        // Kursi, poin, dan kuota dicek lalu disimpan sekaligus; bila salah satunya sudah diambil, tidak ada yang tersimpan
+        $booking = $seatService->reserve($showtime, $request->seats, $user->id, $promoService->limitedPromoIds(), function () use ($request, $user, $showtime, $bookingCode, $subtotal, $promoService, $snackOrder, $snackLines) {
+            $calcResult = $promoService->calculate(
+                $subtotal,
+                count($request->seats),
+                $request->promo_code,
+                $request->use_points ?? false,
+                User::findOrFail($user->id), // Saldo setelah dikunci, bukan saat halaman dibuka
+                $showtime
+            );
+
+            if (isset($calcResult['error'])) {
+                throw new HttpResponseException(response()->json(['message' => $calcResult['error']], 422));
+            }
+
+            $booking = Booking::create([
+                'user_id' => $user->id,
+                'showtime_id' => $showtime->id,
+                'promo_id' => $calcResult['promo_id'],
+                'booking_code' => $bookingCode,
+                'subtotal_amount' => $calcResult['subtotal'],
+                'discount_amount' => $calcResult['discount_amount'],
+                'points_used' => $calcResult['points_used'],
+                'points_discount_amount' => $calcResult['points_discount'],
+                'points_earned' => $calcResult['points_earned'],
+                'total_amount' => $calcResult['total_amount'],
+                'status' => 'pending',
+            ]);
+
+            $snackOrder->store($booking->id, $snackLines);
+
+            return $booking;
+        });
+
+        MidtransConfig::apply();
+
+        // Tidak ada yang perlu dibayar, jadi tidak lewat Midtrans
+        if ($booking->total_amount <= 0) {
+            // Poin dan kuota promo dipotong oleh event 'updated' milik Booking
+            $bookingPayment->markPaid($booking);
+            return response()->json(['redirect' => route('history.index')]);
+        }
+
+        $params = [
+            'transaction_details' => [
+                'order_id' => $booking->booking_code,
+                'gross_amount' => $booking->total_amount,
+            ],
+            'customer_details' => [
+                'first_name' => $user->name,
+                'email' => $user->email,
+            ],
+            'expiry' => BookingPaymentService::expiry($booking),
+            'callbacks' => [
+                'finish' => route('history.index'),
+            ]
+        ];
+
+        try {
+            $snapToken = \Midtrans\Snap::getSnapToken($params);
+        } catch (\Exception $e) {
+            report($e);
+            // Lepaskan kursinya, karena booking ini tidak akan pernah bisa dibayar
+            $booking->update(['status' => 'failed']);
+
+            return response()->json(['message' => 'Layanan pembayaran sedang bermasalah. Coba lagi beberapa saat.'], 502);
+        }
+
+        $booking->update(['snap_token' => $snapToken]);
+
+        return response()->json(['snap_token' => $snapToken, 'booking_id' => $booking->id]);
+    }
+
+    // Dipanggil setelah popup ditutup. Server menanyakan statusnya sendiri ke Midtrans, jadi tiket
+    // langsung lunas walaupun webhook terlambat atau, di komputer lokal, tidak pernah sampai.
+    public function confirmBooking(Booking $booking, BookingPaymentService $bookingPayment)
+    {
+        $this->ensureOwnBooking($booking);
+
+        if ($booking->status !== 'paid') {
+            MidtransConfig::apply();
+
+            try {
+                $booking = $bookingPayment->applyStatus($booking, \Midtrans\Transaction::status($booking->booking_code));
+            } catch (\Exception $e) {
+                // 404 berarti pembeli belum memilih cara bayar
+                if ($e->getCode() !== 404) {
+                    report($e);
+                }
+            }
+        }
+
+        return response()->json(['status' => $booking->status]);
+    }
+
+    // Snack menyusul: menambah snack ke tiket yang sudah lunas, dari halaman riwayat
+    public function addSnackSusulan(Booking $booking)
+    {
+        $this->ensureOwnBooking($booking);
+
+        if (! $this->canAddSnacks($booking)) {
+            return redirect()->route('history.index')
+                ->with('message', 'F&B hanya bisa ditambah ke tiket yang sudah lunas dan belum lewat.');
+        }
+
+        // Kirim seperlunya saja; jangan kirim model booking utuh ke browser
+        return Inertia::render('Booking/AddSnackSusulan', [
+            'booking' => [
+                'id' => $booking->id,
+                'booking_code' => $booking->booking_code,
+                'showtime' => ['movie' => ['title' => $booking->showtime->movie->title]],
+            ],
+            'categories' => ProductCategory::with('products')->get(),
+            'maxSnackQuantity' => SnackOrderService::MAX_QUANTITY,
+            ...MidtransConfig::pageProps(),
+        ]);
+    }
+
+    // Catat pesanan snack sebagai pending, lalu buat transaksi Midtrans-nya
+    public function checkoutSnackSusulan(Request $request, Booking $booking, SnackOrderService $snackOrder)
+    {
+        $this->ensureOwnBooking($booking);
+
+        if (! $this->canAddSnacks($booking)) {
+            return response()->json(['message' => 'F&B hanya bisa ditambah ke tiket yang sudah lunas dan belum lewat.'], 422);
+        }
+
+        $request->validate(SnackOrderService::rules(required: true), SnackOrderService::messages());
+
+        $order = $snackOrder->createPending($booking, $snackOrder->resolve($request->snacks));
+
+        MidtransConfig::apply();
+
+        $params = [
+            'transaction_details' => [
+                'order_id' => $order->order_code,
+                'gross_amount' => $order->total_amount,
+            ],
+            'customer_details' => [
+                'first_name' => auth()->user()->name,
+                'email' => auth()->user()->email,
+            ],
+            'callbacks' => [
+                'finish' => route('history.index'),
+            ]
+        ];
+
+        try {
+            $snapToken = \Midtrans\Snap::getSnapToken($params);
+        } catch (\Exception $e) {
+            report($e);
+            $order->update(['status' => 'failed']);
+
+            return response()->json(['message' => 'Layanan pembayaran sedang bermasalah. Coba lagi beberapa saat.'], 502);
+        }
+
+        return response()->json(['snap_token' => $snapToken, 'order_code' => $order->order_code]);
+    }
+
+    // Dipanggil setelah popup sukses. Server menanyakan statusnya sendiri ke Midtrans,
+    // jadi isi permintaan dari browser tidak pernah dipercaya.
+    public function confirmSnackSusulan(Booking $booking, SnackOrder $snackOrder, SnackOrderService $service)
+    {
+        $this->ensureOwnBooking($booking);
+
+        if ($snackOrder->status !== 'paid') {
+            MidtransConfig::apply();
+
+            try {
+                $snackOrder = $service->applyPaymentStatus($snackOrder, \Midtrans\Transaction::status($snackOrder->order_code));
+            } catch (\Exception $e) {
+                // Webhook tetap akan memprosesnya
+                report($e);
+            }
+        }
+
+        return response()->json(['status' => $snackOrder->status]);
+    }
+
+    private function ensureOwnBooking(Booking $booking): void
+    {
+        abort_unless((int) $booking->user_id === (int) auth()->id(), 404);
+    }
+
+    private function canAddSnacks(Booking $booking): bool
+    {
+        $endTime = Carbon::parse($booking->showtime->show_date . ' ' . $booking->showtime->end_time);
+
+        return $booking->status === 'paid' && now()->lessThanOrEqualTo($endTime);
+    }
+}

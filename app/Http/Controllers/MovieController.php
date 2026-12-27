@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Movie;
+use App\Models\Post;
+use App\Services\BookingPaymentService;
+use App\Services\PageMeta;
+use App\Services\PromoService;
+use App\Services\SeatService;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MovieController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $query = Movie::query()->with('categories');
+
+        if ($request->has('date') && $request->date != '') {
+            $filterDate = $request->date;
+            $query->whereHas('showtimes', function ($q) use ($filterDate) {
+                $q->where('show_date', $filterDate);
+            });
+        }
+
+        $movies = $query->latest()->paginate(12)->withQueryString();
+
+        return Inertia::render('Movies/Index', [
+            'movies' => $movies,
+            'selectedDate' => $request->date,
+        ]);
+    }
+
+    public function show(Movie $movie, SeatService $seats, BookingPaymentService $bookingPayment, PromoService $promos): Response
+    {
+        // Kursi yang batas bayarnya sudah lewat dilepas dulu, supaya sisa kursinya sama dengan di denah
+        $bookingPayment->expireStale();
+
+        $movie->load([
+            'categories',
+            'showtimes' => function ($query) {
+                $query->with('studio')
+                    ->onSale()
+                    ->orderBy('show_date')
+                    ->orderBy('start_time');
+            }
+        ]);
+
+        $seats->fillSeatsLeft($movie->showtimes);
+        $promos->fillPromos($movie->showtimes);
+
+        $movie->is_favorited = auth()->check()
+            ? auth()->user()->favorites()->where('movie_id', $movie->id)->exists()
+            : false;
+
+        $groupedShowtimes = $movie->showtimes->groupBy('show_date');
+
+        $relatedPosts = Post::where('movie_id', $movie->id)
+            ->where('status', 'published')
+            ->latest('published_at')
+            ->take(4)
+            ->get();
+
+        return Inertia::render('Movies/Show', [
+            'movie' => $movie,
+            'groupedShowtimes' => $groupedShowtimes,
+            'relatedPosts' => $relatedPosts,
+        ])->withViewData('meta', PageMeta::for($movie->title, $movie->description, $movie->poster, 'video.movie'));
+    }
+}

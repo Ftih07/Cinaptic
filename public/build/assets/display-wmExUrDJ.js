@@ -1,0 +1,1 @@
+const e="/images/no-image.svg",t=r=>r?`/storage/${r}`:e,o=r=>{r.currentTarget.onerror=null,r.currentTarget.src.endsWith(e)||(r.currentTarget.src=e)},n=(r,a="long")=>new Date(`${r.substring(0,10)}T00:00:00Z`).toLocaleDateString("id-ID",{weekday:a,day:"numeric",month:a,year:"numeric",timeZone:"UTC"});export{t as a,n as f,o as s};
